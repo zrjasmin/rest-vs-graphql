@@ -1,0 +1,92 @@
+extend type Query {
+    studentDashboard(studentId: ID!): StudentDashboardResult!
+    courseOverview(userId: ID!, courseId: ID!):CourseOverviewResult!
+    instructorAssignment(instructorId: ID!, assignmentId: ID!): InstructorAssignmentsResult!
+    instructorCourseSummary(instructorId: ID!): InstructorCourseSummaryResult!
+}
+
+#-------------------
+# StudentDashboard
+#------------------
+type StudentDashboardResult {
+    student: User
+    activeEnrollments: [ActiveEnrollmentResult!]!
+    taskTotals: TaskTotals!
+}
+
+type ActiveEnrollmentResult{
+    enrollmentId: ID!
+    courseId: ID!
+    courseTitle: String!
+    lessonCount: Int!
+    upcomingAssignments: [UpcomingAssignmentResult!]!
+}
+
+type UpcomingAssignmentResult {
+    assignmentId: ID!
+    title: String!
+    dueDate: String!
+}
+
+type TaskTotals {
+    openUpcoming: Int!
+    overdue: Int!
+}
+
+#-------------------
+# CourseOverview
+#------------------
+type CourseOverviewResult {
+    course: Course!
+    enrollmentStatus: EnrollmentStatus!
+    progress: CourseProgress!
+    lessons: [Lesson!]!
+    assignmentCountsByLessonId: [LessonAssignmentCount!]!
+}
+
+type CourseProgress{
+    submitted: Int!
+    total: Int!
+    progress: Int!
+}
+
+type LessonAssignmentCount {
+    lessonId: ID!
+    count: Int!
+}
+
+#-------------------
+# InstructorAssignmentSubmissions
+#------------------
+type InstructorAssignmentsResult{
+    assignment: Assignment!
+    averagePoints: Float!
+    submissions: [Submission!]!
+}
+
+#-------------------
+# InstructorCourseSummary
+#------------------
+type InstructorCourseSummaryResult {
+    instructorId: ID!
+    courses: [Course!]!
+    enrollmentCountsByCourseId: [CourseCountEntry!]!
+    statusCountsByCourseId: [CourseStatusCountEntry!]!
+    assignmentCountsByCourseId: [CourseCountEntry!]!
+    submissionCountsByCourseId: [CourseCountEntry!]!
+}
+
+type CourseCountEntry {
+    courseId: ID!
+    count: Int!
+}
+
+type CourseStatusCountEntry {
+    courseId: ID!
+    status: StatusCount!
+}
+
+type StatusCount  {
+    active: Int!
+    completed: Int!
+}

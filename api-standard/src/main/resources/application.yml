@@ -1,0 +1,25 @@
+server:
+  port: 8080
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ba_db
+    username: ba
+    password: ba
+  application:
+    name: api-standard
+  profiles:
+    active: seed
+
+  docker:
+    compose:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: none
+      open-in-view: false
+      properties:
+        hibernate:
+          generate_statistics: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration

@@ -1,0 +1,79 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: ba-postgres
+    environment:
+      POSTGRES_USER: ba
+      POSTGRES_PASSWORD: ba
+      POSTGRES_DB: ba_db
+    ports:
+      - "5432:5432"   # optional
+    volumes:
+      - ba_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ba -d ba_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api-standard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ba-api-standard
+    env_file:
+      - .env.small
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ba_db
+      SPRING_DATASOURCE_USERNAME: ba
+      SPRING_DATASOURCE_PASSWORD: ba
+
+      SPRING_PROFILES_ACTIVE: seed
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED}
+      APP_SEED_SIZE: ${APP_SEED_SIZE}
+      APP_SEED_SEED: ${APP_SEED_SEED}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-optimized-rest:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: api-optimized-rest
+    container_name: ba-api-optimized-rest
+    env_file:
+      - .env.small
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ba_db
+      SPRING_DATASOURCE_USERNAME: ba
+      SPRING_DATASOURCE_PASSWORD: ba
+
+      # NAIVE/OPTIMIZED Umschalter:
+      SPRING_PROFILES_ACTIVE: seed,${APP_REPO_MODE}
+
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED}
+      APP_SEED_SIZE: ${APP_SEED_SIZE}
+      APP_SEED_SEED: ${APP_SEED_SEED}
+    ports:
+      - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  k6:
+    image: grafana/k6:latest
+    container_name: ba-k6
+    volumes:
+      - ./loadtest:/loadtest
+    working_dir: /loadtest
+    entrypoint: ["k6"]
+    depends_on:
+      api-standard:
+        condition: service_started
+
+volumes:
+  ba_pgdata:
