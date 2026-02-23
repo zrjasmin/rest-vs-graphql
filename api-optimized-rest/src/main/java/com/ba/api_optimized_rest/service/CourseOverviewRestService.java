@@ -30,7 +30,7 @@ public class CourseOverviewRestService {
 
     public CourseOverviewResponse getCourseOverview(long studentId, long courseId) {
 
-        Course course = courseRepository.findById(studentId)
+        Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new IllegalArgumentException("Course not found"));
 
         var instructor = new CourseOverviewResponse.InstructorDto(
