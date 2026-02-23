@@ -1,15 +1,3 @@
-#server:
-#  port: 8081
-#spring:
-#  datasource:
-#    url: jdbc:postgresql://localhost:5432/ba_db
-#    username: ba
-#    password: ba
-#  application:
-#    name: api-optimized-rest
-#  profiles:
-#    active: seed,naive
-
 server:
   port: 8080
 
