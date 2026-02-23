@@ -20,6 +20,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        MODULE: api-standard
     container_name: ba-api-standard
     env_file:
       - .env.small
@@ -60,6 +62,32 @@ services:
       APP_SEED_SEED: ${APP_SEED_SEED}
     ports:
       - "8081:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-optimized-graphql:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MODULE: api-optimized-graphql
+    container_name: ba-api-optimized-graphql
+    env_file:
+      - .env.small
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ba_db
+      SPRING_DATASOURCE_USERNAME: ba
+      SPRING_DATASOURCE_PASSWORD: ba
+
+      # NAIVE/OPTIMIZED Umschalter:
+      SPRING_PROFILES_ACTIVE: seed,${APP_REPO_MODE}
+
+      APP_SEED_ENABLED: ${APP_SEED_ENABLED}
+      APP_SEED_SIZE: ${APP_SEED_SIZE}
+      APP_SEED_SEED: ${APP_SEED_SEED}
+    ports:
+      - "8082:8080"
     depends_on:
       postgres:
         condition: service_healthy

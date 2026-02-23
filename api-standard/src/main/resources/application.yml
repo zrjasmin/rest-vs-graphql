@@ -7,6 +7,9 @@ spring:
     password: ba
   application:
     name: api-standard
+  graphql:
+    schema:
+      locations: classpath:graphql-standard/
   profiles:
     active: seed
 

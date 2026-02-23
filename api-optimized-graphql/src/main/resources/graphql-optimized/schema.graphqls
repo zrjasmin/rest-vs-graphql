@@ -1,0 +1,79 @@
+type Query {
+    # --- Student View ---
+    courseOverview(studentId: ID!, courseId: ID!): CourseOverview!
+
+    # --- Instructor View ---
+    courseSummary(instructorId: ID!): InstructorCourseSummary!
+}
+
+# ======================================================
+# Course Overview
+# ======================================================
+
+type CourseOverview {
+    course: Course!
+    enrollmentStatus: EnrollmentStatus!
+    progress: Progress!
+    lessons: [Lesson!]!
+    assignmentCountsByLesson: [LessonCount!]!
+}
+
+type Progress {
+    submitted: Int!
+    total: Int!
+    progress: Int!
+}
+
+type LessonCount {
+    lessonId: ID!
+    count: Int!
+}
+
+# ======================================================
+# Instructor Course Summary
+# ======================================================
+
+type InstructorCourseSummary {
+    instructorId: ID!
+    courses: [Course!]!
+    enrollmentCountsByCourse: [CourseCount!]!
+    statusCountsByCourse: [CourseStatusCount!]!
+    assignmentCountsByCourse: [CourseCount!]!
+    submissionCountsByCourse: [CourseCount!]!
+}
+
+type CourseCount {
+    courseId: ID!
+    count: Int!
+}
+
+type CourseStatusCount {
+    courseId: ID!
+    statusCount: StatusCount!
+}
+
+type StatusCount {
+    active: Int!
+    completed: Int!
+}
+
+# ======================================================
+# Shared Domain Types
+# ======================================================
+
+type Course {
+    id: ID!
+    title: String
+}
+
+type Lesson {
+    id: ID!
+    title: String
+    courseId: ID
+}
+
+enum EnrollmentStatus {
+    ACTIVE
+    COMPLETED
+    DROPPED
+}

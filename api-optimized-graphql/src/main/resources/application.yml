@@ -1,0 +1,22 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-optimized-rest
+  graphql:
+    schema:
+      locations: classpath:graphql-optimized/
+  docker:
+    compose:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: none
+      open-in-view: false
+      properties:
+        hibernate:
+          generate_statistics: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration

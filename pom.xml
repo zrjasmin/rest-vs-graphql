@@ -15,8 +15,7 @@
         <module>core</module>
         <module>api-standard</module>
         <module>api-optimized-rest</module>
-<!--        <module>rest-api</module>-->
-<!--        <module>graphql-api</module>-->
+        <module>api-optimized-graphql</module>
     </modules>
     <dependencies>
         <dependency>
