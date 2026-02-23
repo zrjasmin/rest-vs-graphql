@@ -86,7 +86,3 @@ type CourseStatusCountEntry {
     status: StatusCount!
 }
 
-type StatusCount  {
-    active: Int!
-    completed: Int!
-}

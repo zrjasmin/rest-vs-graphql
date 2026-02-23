@@ -6,7 +6,7 @@ spring:
     name: api-optimized-rest
   graphql:
     schema:
-      locations: classpath:graphql-optimized/
+      locations: classpath:graphql-optimized/,classpath:graphql-core/
   docker:
     compose:
       enabled: false

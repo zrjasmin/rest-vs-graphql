@@ -9,7 +9,7 @@ spring:
     name: api-standard
   graphql:
     schema:
-      locations: classpath:graphql-standard/
+      locations: classpath:graphql-standard/,classpath:graphql-core/
   profiles:
     active: seed
 
