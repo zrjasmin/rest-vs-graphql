@@ -23,8 +23,8 @@ public class StudentController {
 
     @GetMapping("/{studentId}/courses/{courseId}/details")
     public CourseOverviewDto getCourseOverview(
-            @PathVariable long studentId,
-            @PathVariable long courseId
+            @PathVariable("studentId") long studentId,
+            @PathVariable("courseId") long courseId
     ) {
         CourseOverviewResult overview =courseOverviewTestCase.getCourseOverview(courseId, studentId);
         return CourseOverviewRestMapper.toDto(overview);

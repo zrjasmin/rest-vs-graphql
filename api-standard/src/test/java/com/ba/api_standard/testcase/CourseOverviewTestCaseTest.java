@@ -1,6 +1,6 @@
 package com.ba.api_standard.testcase;
 
-import com.ba.api_standard.config.JpaTestConfig;
+import com.ba.api_standard.config.ApiStandardJpaTestConfig;
 import com.ba.core.model.*;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterAll;
@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Testcontainers
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import(JpaTestConfig.class)
+@Import(ApiStandardJpaTestConfig.class)
 public class CourseOverviewTestCaseTest {
 
 

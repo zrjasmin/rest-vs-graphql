@@ -1,5 +1,7 @@
 package com.ba.api_standard.graphql.e2e;
 
+import com.ba.api_standard.ApiStandardApplication;
+import com.ba.api_standard.config.ApiStandardJpaTestConfig;
 import com.ba.api_standard.config.AppTestOverrides;
 import com.ba.api_standard.persistence.jpa.*;
 import com.ba.core.model.*;
@@ -28,9 +30,11 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 
 @Testcontainers
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        classes = ApiStandardApplication.class,
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT
+)
 @ActiveProfiles("graphql")
-@Import(AppTestOverrides.class)
 class CourseOverviewE2EIT {
 
     @LocalServerPort

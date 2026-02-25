@@ -26,7 +26,7 @@ public class InstructorController {
 
     @GetMapping("/{instructorId}/courses/summary")
     public CourseSummaryDto getCourseSummary(
-            @PathVariable long instructorId
+            @PathVariable("instructorId") long instructorId
     ) {
         InstructorCourseSummaryResult result = instructorCourseSummaryTestCase.getSummary(instructorId);
         return InstructorCourseSummaryRestMapper.toDto(result);

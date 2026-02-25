@@ -9,61 +9,38 @@ import com.ba.core.repository.query.EnrollmentQueryRepository;
 import com.ba.core.repository.query.LessonQueryRepository;
 import com.ba.core.repository.query.SubmissionQueryRepository;
 import com.ba.core.service.UserService;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
 @TestConfiguration
-public class JpaTestConfig {
+public class ApiStandardJpaTestConfig {
 
     @Bean
-    AssignmentQueryRepositoryJpaAdapter assignmentRepositoryJpaAdapter(
-            AssignmentQueryJpaRepository assignmentJpaRepository
-    ) {
-        return new AssignmentQueryRepositoryJpaAdapter(assignmentJpaRepository);
+    @ConditionalOnMissingBean(AssignmentQueryRepository.class)
+    AssignmentQueryRepository assignmentQueryRepository(AssignmentQueryJpaRepository jpaRepo) {
+        return new AssignmentQueryRepositoryJpaAdapter(jpaRepo);
     }
 
     @Bean
-    AssignmentQueryRepository assignmentQueryRepository(AssignmentQueryRepositoryJpaAdapter adapter) {
-        return adapter;
-    }
-
-
-
-
-    @Bean
-    EnrollmentQueryRepositoryJpaAdapter enrollmentRepositoryJpaAdapter(
-            EnrollmentQueryJpaRepository enrollmentRepositoryJpaAdapter
-    ) {
-        return new EnrollmentQueryRepositoryJpaAdapter(enrollmentRepositoryJpaAdapter);
+    @ConditionalOnMissingBean(EnrollmentQueryRepository.class)
+    EnrollmentQueryRepository enrollmentQueryRepository(EnrollmentQueryJpaRepository jpaRepo) {
+        return new EnrollmentQueryRepositoryJpaAdapter(jpaRepo);
     }
 
     @Bean
-    EnrollmentQueryRepository enrollmentQueryRepository(EnrollmentQueryRepositoryJpaAdapter adapter) {
-        return adapter;
+    @ConditionalOnMissingBean(SubmissionQueryRepository.class)
+    SubmissionQueryRepository submissionQueryRepository(SubmissionQueryJpaRepository jpaRepo) {
+        return new SubmissionQueryRepositoryJpaAdapter(jpaRepo);
     }
 
     @Bean
-    SubmissionQueryRepositoryJpaAdapter submissionRepositoryJpaAdapter(
-            SubmissionQueryJpaRepository submissionJpaRepository
-    ) {
-        return new SubmissionQueryRepositoryJpaAdapter(submissionJpaRepository);
+    @ConditionalOnMissingBean(LessonQueryRepository.class)
+    LessonQueryRepository lessonQueryRepository(LessonQueryJpaRepository jpaRepo) {
+        return new LessonQueryRepositoryJpaAdapter(jpaRepo);
     }
 
-    @Bean
-    SubmissionQueryRepository submissionQueryRepository(SubmissionQueryRepositoryJpaAdapter adapter) {
-        return adapter;
-    }
-    @Bean
-    LessonQueryRepositoryJpaAdapter lessonRepositoryJpaAdapter(
-            LessonQueryJpaRepository lessonQueryJpaRepository
-    ) {
-        return new LessonQueryRepositoryJpaAdapter(lessonQueryJpaRepository);
-    }
 
-    @Bean
-    LessonQueryRepository lessonQueryRepository(LessonQueryRepositoryJpaAdapter adapter) {
-        return adapter;
-    }
 
     @Bean
     UserService userService(UserRepository userRepository) {

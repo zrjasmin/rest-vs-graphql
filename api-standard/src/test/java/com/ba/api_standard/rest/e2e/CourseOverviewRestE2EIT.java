@@ -1,5 +1,6 @@
 package com.ba.api_standard.rest.e2e;
 
+import com.ba.api_standard.ApiStandardApplication;
 import com.ba.api_standard.config.AppTestOverrides;
 import com.ba.api_standard.persistence.jpa.*;
 import com.ba.core.model.*;
@@ -26,7 +27,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @Testcontainers
-@SpringBootTest
+@SpringBootTest(classes = ApiStandardApplication.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("rest")
 @Import(AppTestOverrides.class)

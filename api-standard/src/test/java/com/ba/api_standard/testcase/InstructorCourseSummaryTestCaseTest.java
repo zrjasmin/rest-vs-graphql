@@ -1,6 +1,6 @@
 package com.ba.api_standard.testcase;
 
-import com.ba.api_standard.config.JpaTestConfig;
+import com.ba.api_standard.config.ApiStandardJpaTestConfig;
 import com.ba.core.model.*;
 import com.ba.api_standard.testcase.result.InstructorCourseSummaryResult;
 import jakarta.persistence.EntityManager;
@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import(JpaTestConfig.class)
+@Import(ApiStandardJpaTestConfig.class)
 class InstructorCourseSummaryTestCaseTest {
 
     @Container
