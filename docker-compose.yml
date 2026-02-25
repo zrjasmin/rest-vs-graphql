@@ -23,14 +23,12 @@ services:
       args:
         MODULE: api-standard
     container_name: ba-api-standard
-    env_file:
-      - .env.small
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ba_db
       SPRING_DATASOURCE_USERNAME: ba
       SPRING_DATASOURCE_PASSWORD: ba
 
-      SPRING_PROFILES_ACTIVE: seed
+      SPRING_PROFILES_ACTIVE: seed, ${APP_API_MODE}
       APP_SEED_ENABLED: ${APP_SEED_ENABLED}
       APP_SEED_SIZE: ${APP_SEED_SIZE}
       APP_SEED_SEED: ${APP_SEED_SEED}
@@ -47,8 +45,6 @@ services:
       args:
         MODULE: api-optimized-rest
     container_name: ba-api-optimized-rest
-    env_file:
-      - .env.small
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ba_db
       SPRING_DATASOURCE_USERNAME: ba
@@ -73,8 +69,6 @@ services:
       args:
         MODULE: api-optimized-graphql
     container_name: ba-api-optimized-graphql
-    env_file:
-      - .env.small
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ba_db
       SPRING_DATASOURCE_USERNAME: ba
