@@ -4,12 +4,14 @@ import com.ba.api_standard.testcase.InstructorCourseSummaryTestCase;
 import com.ba.api_standard.testcase.result.InstructorCourseSummaryResult;
 import com.ba.api_standard.rest.dto.response.instructor.CourseSummaryDto;
 import com.ba.api_standard.rest.mapper.InstructorCourseSummaryRestMapper;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Profile("rest")
 @RequestMapping("/api/instructors")
 public class InstructorController {
 

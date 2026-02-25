@@ -1,31 +1,47 @@
 package com.ba.api_standard.graphql.e2e;
 
 import com.ba.api_standard.config.AppTestOverrides;
-import com.ba.api_standard.persistence.jpa.*;
 import com.ba.core.model.*;
 import com.ba.core.repository.jpa.CourseRepository;
 import com.ba.core.repository.jpa.EnrollmentRepository;
 import com.ba.core.repository.jpa.UserRepository;
+import com.ba.api_standard.persistence.jpa.AssignmentQueryJpaRepository;
+import com.ba.api_standard.persistence.jpa.LessonQueryJpaRepository;
+import com.ba.api_standard.persistence.jpa.SubmissionQueryJpaRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.graphql.tester.AutoConfigureGraphQlTester;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.graphql.test.tester.GraphQlTester;
+import org.springframework.graphql.test.tester.HttpGraphQlTester;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.springframework.boot.autoconfigure.condition.ConditionEvaluationReport;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 @Testcontainers
-@SpringBootTest
-@AutoConfigureGraphQlTester
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("graphql")
 @Import(AppTestOverrides.class)
 class CourseSummaryE2EIT {
+
+    @LocalServerPort
+    int port;
+
+    private HttpGraphQlTester graphQlTester;
 
     @Container
     static final PostgreSQLContainer<?> postgres =
@@ -40,25 +56,38 @@ class CourseSummaryE2EIT {
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
 
-        registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "create");
         registry.add("spring.flyway.enabled", () -> "false");
     }
 
-    @Autowired GraphQlTester graphQlTester;
+    @BeforeEach
+    void setUp() {
+        WebTestClient client = WebTestClient.bindToServer()
+                .baseUrl("http://localhost:" + port + "/graphql")
+                .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
+                .build();
+
+        this.graphQlTester = HttpGraphQlTester.create(client);
+    }
+
+
+
+    @Test
+    void graphql_up() {
+        graphQlTester.document("query { __typename }")
+                .execute()
+                .path("__typename").hasValue();
+    }
+
+    // ---- deps for seeding ----
     @Autowired Clock clock;
 
-    @Autowired
-    UserRepository userRepo;
-    @Autowired
-    CourseRepository courseRepo;
-    @Autowired
-    EnrollmentRepository enrollmentRepo;
-    @Autowired
-    LessonQueryJpaRepository lessonRepo;
-    @Autowired
-    AssignmentQueryJpaRepository assignmentRepo;
-    @Autowired
-    SubmissionQueryJpaRepository submissionRepo;
+    @Autowired UserRepository userRepo;
+    @Autowired CourseRepository courseRepo;
+    @Autowired EnrollmentRepository enrollmentRepo;
+    @Autowired LessonQueryJpaRepository lessonRepo;
+    @Autowired AssignmentQueryJpaRepository assignmentRepo;
+    @Autowired SubmissionQueryJpaRepository submissionRepo;
 
     @Test
     void instructorCourseSummary_endToEnd_returnsAggregatedCounts() {
@@ -91,34 +120,35 @@ class CourseSummaryE2EIT {
         c2.setTitle("C2");
         c2 = courseRepo.save(c2);
 
-        // Enrollments:
         enrollmentRepo.save(enrollment(s1, c1, EnrollmentStatus.ACTIVE));
         enrollmentRepo.save(enrollment(s2, c1, EnrollmentStatus.COMPLETED));
         enrollmentRepo.save(enrollment(s1, c2, EnrollmentStatus.ACTIVE));
 
-        // Lessons
         Lesson c1l1 = lessonRepo.save(lesson(c1, "C1-L1", 1));
         Lesson c1l2 = lessonRepo.save(lesson(c1, "C1-L2", 2));
         Lesson c2l1 = lessonRepo.save(lesson(c2, "C2-L1", 1));
 
-        // Assignments:
-        // c1: 3 assignments, c2: 1 assignment
-        Assignment a1 =  assignmentRepo.save(assignment("a1", "a1 desc", OffsetDateTime.now(clock).plusDays(1), 100, c1l1));
-        Assignment a2 =  assignmentRepo.save(assignment("a2", "a2 desc", OffsetDateTime.now(clock).plusDays(2), 100, c1l1));
-        Assignment a3 =  assignmentRepo.save(assignment("a3", "a3 desc", OffsetDateTime.now(clock).plusDays(3), 100, c1l2));
-        Assignment a4 =  assignmentRepo.save(assignment("a4", "a4 desc", OffsetDateTime.now(clock).plusDays(1), 100, c2l1));
+        Assignment a1 = assignmentRepo.save(assignment("a1", "a1 desc", OffsetDateTime.now(clock).plusDays(1), 100, c1l1));
+        Assignment a2 = assignmentRepo.save(assignment("a2", "a2 desc", OffsetDateTime.now(clock).plusDays(2), 100, c1l1));
+        Assignment a3 = assignmentRepo.save(assignment("a3", "a3 desc", OffsetDateTime.now(clock).plusDays(3), 100, c1l2));
+        Assignment a4 = assignmentRepo.save(assignment("a4", "a4 desc", OffsetDateTime.now(clock).plusDays(1), 100, c2l1));
 
-        // Submissions:
-        // c1: 4 submissions, c2: 1 submission
         submissionRepo.save(submission(s1, a1));
         submissionRepo.save(submission(s2, a1));
         submissionRepo.save(submission(s1, a2));
         submissionRepo.save(submission(s1, a3));
         submissionRepo.save(submission(s1, a4));
 
+        userRepo.flush();
+        courseRepo.flush();
+        enrollmentRepo.flush();
+        lessonRepo.flush();
+        assignmentRepo.flush();
+        submissionRepo.flush();
+
         long instructorId = instructor.getId();
-        final Long c1Id = c1.getId();
-        final Long c2Id = c2.getId();
+        Long c1Id = c1.getId();
+        Long c2Id = c2.getId();
 
         String query = """
             query($instructorId: ID!) {
@@ -134,53 +164,53 @@ class CourseSummaryE2EIT {
             """;
 
         // -------- Act --------
-        var res = graphQlTester.document(query)
-                .variable("instructorId", instructorId)
-                .execute()
-                .errors()
-                .verify();
+        GraphQlTester.Response res = graphQlTester.document(query)
+                .variable("instructorId", String.valueOf(instructorId))
+                .execute();
 
         // -------- Assert --------
-        res.path("instructorCourseSummary.instructorId").entity(Long.class).isEqualTo(instructorId);
+        res.path("data.instructorCourseSummary.instructorId")
+                .entity(String.class)
+                .isEqualTo(String.valueOf(instructorId));
 
         // enrollment counts
-        res.path("instructorCourseSummary.enrollmentCountsByCourseId")
+        var enrollCounts = res.path("data.instructorCourseSummary.enrollmentCountsByCourseId")
                 .entityList(CourseCountEntry.class)
-                .satisfies(list -> {
-                    org.assertj.core.api.Assertions.assertThat(list)
-                            .anyMatch(e -> e.courseId.equals(c1Id) && e.count == 2)
-                            .anyMatch(e -> e.courseId.equals(c2Id) && e.count == 1);
-                });
+                .get();
+
+        assertThat(enrollCounts)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c1Id)) && e.count == 2)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c2Id)) && e.count == 1);
 
         // status counts
-        res.path("instructorCourseSummary.statusCountsByCourseId")
+        var statusCounts = res.path("data.instructorCourseSummary.statusCountsByCourseId")
                 .entityList(CourseStatusCountEntry.class)
-                .satisfies(list -> {
-                    org.assertj.core.api.Assertions.assertThat(list)
-                            .anyMatch(e -> e.courseId.equals(c1Id) && e.status.active == 1 && e.status.completed == 1)
-                            .anyMatch(e -> e.courseId.equals(c2Id) && e.status.active == 1 && e.status.completed == 0);
-                });
+                .get();
+
+        assertThat(statusCounts)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c1Id)) && e.status.active == 1 && e.status.completed == 1)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c2Id)) && e.status.active == 1 && e.status.completed == 0);
 
         // assignment counts
-        res.path("instructorCourseSummary.assignmentCountsByCourseId")
+        var assignmentCounts = res.path("data.instructorCourseSummary.assignmentCountsByCourseId")
                 .entityList(CourseCountEntry.class)
-                .satisfies(list -> {
-                    org.assertj.core.api.Assertions.assertThat(list)
-                            .anyMatch(e -> e.courseId.equals(c1Id) && e.count == 3)
-                            .anyMatch(e -> e.courseId.equals(c2Id) && e.count == 1);
-                });
+                .get();
+
+        assertThat(assignmentCounts)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c1Id)) && e.count == 3)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c2Id)) && e.count == 1);
 
         // submission counts
-        res.path("instructorCourseSummary.submissionCountsByCourseId")
+        var submissionCounts = res.path("data.instructorCourseSummary.submissionCountsByCourseId")
                 .entityList(CourseCountEntry.class)
-                .satisfies(list -> {
-                    org.assertj.core.api.Assertions.assertThat(list)
-                            .anyMatch(e -> e.courseId.equals(c1Id) && e.count == 4)
-                            .anyMatch(e -> e.courseId.equals(c2Id) && e.count == 1);
-                });
+                .get();
+
+        assertThat(submissionCounts)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c1Id)) && e.count == 4)
+                .anyMatch(e -> e.courseId.equals(String.valueOf(c2Id)) && e.count == 1);
     }
 
-    // ----- helpers + GraphQlTester DTOs -----
+    // ----- helpers -----
 
     private Enrollment enrollment(User student, Course course, EnrollmentStatus status) {
         Enrollment e = new Enrollment();
@@ -217,13 +247,15 @@ class CourseSummaryE2EIT {
         return s;
     }
 
+    // ----- GraphQlTester DTOs (Strings wie im anderen Test) -----
+
     static class CourseCountEntry {
-        public Long courseId;
+        public String courseId;
         public int count;
     }
 
     static class CourseStatusCountEntry {
-        public Long courseId;
+        public String courseId;
         public Status status;
 
         static class Status {

@@ -9,6 +9,9 @@ spring:
     name: api-standard
   graphql:
     path: /graphql
+    enabled: true
+    schema:
+      locations: classpath*:graphql/**
   profiles:
     active: seed
 

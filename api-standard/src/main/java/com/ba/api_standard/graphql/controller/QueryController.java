@@ -8,6 +8,7 @@ import com.ba.core.service.AssignmentService;
 import com.ba.core.service.CourseService;
 import com.ba.core.service.LessonService;
 import com.ba.core.service.UserService;
+import org.springframework.context.annotation.Profile;
 import org.springframework.graphql.data.method.annotation.Argument;
 import org.springframework.graphql.data.method.annotation.QueryMapping;
 import org.springframework.stereotype.Controller;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Controller;
 import java.util.List;
 
 @Controller
+@Profile("graphql")
 public class QueryController {
 
     private final CourseService courseService;

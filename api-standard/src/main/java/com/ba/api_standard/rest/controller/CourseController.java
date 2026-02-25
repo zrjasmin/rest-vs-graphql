@@ -7,6 +7,7 @@ import com.ba.api_standard.rest.dto.response.common.CourseDto;
 import com.ba.api_standard.rest.dto.response.common.LessonDto;
 import com.ba.api_standard.rest.mapper.CourseRestMapper;
 import com.ba.api_standard.rest.mapper.LessonRestMapper;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 import com.ba.core.service.CourseService;
@@ -14,6 +15,7 @@ import com.ba.core.service.CourseService;
 import java.util.List;
 
 @RestController
+@Profile("rest")
 @RequestMapping("/api/courses")
 public class CourseController {
 

@@ -4,13 +4,14 @@ import com.ba.api_standard.testcase.result.InstructorCourseSummaryResult;
 import com.ba.api_standard.testcase.result.InstructorCourseSummaryResult.StatusCount;
 import com.ba.core.model.Course;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Profile;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-
+@Profile("graphql")
 class CourseSummaryGqlTest {
 
     @Test

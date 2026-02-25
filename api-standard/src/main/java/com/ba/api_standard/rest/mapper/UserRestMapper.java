@@ -2,7 +2,9 @@ package com.ba.api_standard.rest.mapper;
 
 import com.ba.core.model.User;
 import com.ba.api_standard.rest.dto.response.common.UserDto;
+import org.springframework.context.annotation.Profile;
 
+@Profile("rest")
 public final class UserRestMapper {
 
     private UserRestMapper(){

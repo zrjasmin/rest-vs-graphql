@@ -5,11 +5,13 @@ import com.ba.core.service.AssignmentService;
 import com.ba.core.service.LessonService;
 import com.ba.api_standard.rest.dto.response.common.AssignmentDto;
 import com.ba.api_standard.rest.mapper.AssignmentRestMapper;
+import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@Profile("rest")
 @RequestMapping("/api/lessons")
 public class LessonController {
 

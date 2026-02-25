@@ -2,8 +2,11 @@ package com.ba.api_standard.graphql.view;
 
 import com.ba.core.model.Course;
 import com.ba.api_standard.testcase.result.InstructorCourseSummaryResult;
+import org.springframework.context.annotation.Profile;
+
 import java.util.List;
 
+@Profile("graphql")
 public record CourseSummaryGql(
         long instructorId,
         List<Course> courses,

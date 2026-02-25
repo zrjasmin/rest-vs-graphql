@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
 @Configuration
-@Profile("optimized")
+@Profile("naive")
 @EnableJpaRepositories(basePackages = "com.ba.api_optimized.peristence.naive")
 public class JpaNaiveConfig {
 }

@@ -6,13 +6,14 @@ import com.ba.core.model.Course;
 import com.ba.core.model.EnrollmentStatus;
 import com.ba.core.model.Lesson;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Profile;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
-
+@Profile("graphql")
 class CourseOverviewGqlTest {
 
     @Test

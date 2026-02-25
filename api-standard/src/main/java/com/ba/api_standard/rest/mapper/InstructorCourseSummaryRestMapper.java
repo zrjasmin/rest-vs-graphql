@@ -2,7 +2,9 @@ package com.ba.api_standard.rest.mapper;
 
 import com.ba.api_standard.testcase.result.InstructorCourseSummaryResult;
 import com.ba.api_standard.rest.dto.response.instructor.CourseSummaryDto;
+import org.springframework.context.annotation.Profile;
 
+@Profile("rest")
 public final class InstructorCourseSummaryRestMapper {
     private InstructorCourseSummaryRestMapper() {}
 

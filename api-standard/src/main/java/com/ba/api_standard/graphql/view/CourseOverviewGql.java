@@ -4,10 +4,12 @@ import com.ba.core.model.Course;
 import com.ba.core.model.EnrollmentStatus;
 import com.ba.core.model.Lesson;
 import com.ba.api_standard.testcase.result.CourseOverviewResult;
+import org.springframework.context.annotation.Profile;
 
 import java.util.List;
 import java.util.Map;
 
+@Profile("graphql")
 public record CourseOverviewGql(
         Course course,
         EnrollmentStatus enrollmentStatus,

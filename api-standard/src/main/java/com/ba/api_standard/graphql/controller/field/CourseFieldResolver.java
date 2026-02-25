@@ -4,12 +4,14 @@ import com.ba.core.model.Course;
 import com.ba.core.model.Lesson;
 import com.ba.core.model.User;
 import com.ba.core.service.LessonService;
+import org.springframework.context.annotation.Profile;
 import org.springframework.graphql.data.method.annotation.SchemaMapping;
 import org.springframework.stereotype.Controller;
 
 import java.util.List;
 
 @Controller
+@Profile("graphql")
 public class CourseFieldResolver {
 
     private final LessonService lessonService;

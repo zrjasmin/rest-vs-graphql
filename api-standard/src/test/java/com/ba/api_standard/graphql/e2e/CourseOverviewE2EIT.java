@@ -6,14 +6,21 @@ import com.ba.core.model.*;
 import com.ba.core.repository.jpa.CourseRepository;
 import com.ba.core.repository.jpa.EnrollmentRepository;
 import com.ba.core.repository.jpa.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.graphql.tester.AutoConfigureGraphQlTester;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Profile;
 import org.springframework.graphql.test.tester.GraphQlTester;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.graphql.test.tester.HttpGraphQlTester;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.reactive.server.WebTestClient;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -21,10 +28,15 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 
 @Testcontainers
-@SpringBootTest()
-@AutoConfigureGraphQlTester
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("graphql")
 @Import(AppTestOverrides.class)
 class CourseOverviewE2EIT {
+
+    @LocalServerPort
+    int port;
+
+    private HttpGraphQlTester graphQlTester;
 
     @Container
     static final PostgreSQLContainer<?> postgres =
@@ -40,8 +52,18 @@ class CourseOverviewE2EIT {
         registry.add("spring.datasource.password", postgres::getPassword);
 
         registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.PostgreSQLDialect");
-        registry.add("spring.jpa.hibernate.ddl-auto", () -> "create-drop");
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "create");
         registry.add("spring.flyway.enabled", () -> "false");
+    }
+
+    @BeforeEach
+    void setUp() {
+        WebTestClient client = WebTestClient.bindToServer()
+                .baseUrl("http://localhost:" + port + "/graphql")
+                .defaultHeader("Content-Type", MediaType.APPLICATION_JSON_VALUE)
+                .build();
+
+        this.graphQlTester = HttpGraphQlTester.create(client);
     }
 
     @Autowired
@@ -61,22 +83,15 @@ class CourseOverviewE2EIT {
     @Autowired
     Clock clock;
 
-    @Autowired
-    GraphQlTester graphQlTester;
 
 
     @Test
-    void contextLoads_andQueryWorks() {
-
-        graphQlTester.document("""
-                        query {
-                          __typename
-                        }
-                        """)
+    void graphql_up() {
+        graphQlTester.document("query { __typename }")
                 .execute()
-                .errors()
-                .verify();
+                .path("__typename").hasValue();
     }
+
 
     @Test
     void courseOverview_endToEnd_returnsData() {
@@ -118,6 +133,13 @@ class CourseOverviewE2EIT {
         assignment.setDueDate(OffsetDateTime.now(clock).plusDays(1));
         assignmentJpaRepository.save(assignment);
 
+        userJpaRepository.flush();
+        courseJpaRepository.flush();
+        enrollmentRepo.flush();
+        lessonQueryJpaRepository.flush();
+        assignmentJpaRepository.flush();
+
+
         long userId = student.getId();
         long courseId = course.getId();
 
@@ -137,13 +159,11 @@ class CourseOverviewE2EIT {
         // Act
         // --------------------
 
-        var response = graphQlTester.document(query)
-                .variable("userId", userId)
-                .variable("courseId", courseId)
-                .execute()
-                .errors()
-                .verify();
 
+        GraphQlTester.Response response = graphQlTester.document(query)
+                .variable("userId", String.valueOf(userId))
+                .variable("courseId", courseId)
+                .execute();
         // --------------------
         // Assert
         // --------------------

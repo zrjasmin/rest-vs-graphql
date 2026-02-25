@@ -9,6 +9,7 @@ import com.ba.core.model.Lesson;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.annotation.Profile;
 import org.springframework.graphql.test.tester.GraphQlTester;
 
 import java.util.List;
@@ -18,7 +19,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-
+@Profile("graphql")
 class CourseOverviewTestCaseControllerTest {
 
     @Autowired
