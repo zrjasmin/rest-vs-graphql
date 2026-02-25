@@ -1,9 +1,8 @@
-type Query {
+extend type Query  {
     # --- Student View ---
-    courseOverview(studentId: ID!, courseId: ID!): CourseOverview!
-
+    courseOverviewOptimized(studentId: ID!, courseId: ID!): CourseOverview!
     # --- Instructor View ---
-    courseSummary(instructorId: ID!): InstructorCourseSummary!
+    courseSummaryOptimized(instructorId: ID!): InstructorCourseSummary!
 }
 
 # ======================================================
@@ -52,28 +51,5 @@ type CourseStatusCount {
     statusCount: StatusCount!
 }
 
-type StatusCount {
-    active: Int!
-    completed: Int!
-}
 
-# ======================================================
-# Shared Domain Types
-# ======================================================
 
-type Course {
-    id: ID!
-    title: String
-}
-
-type Lesson {
-    id: ID!
-    title: String
-    courseId: ID
-}
-
-enum EnrollmentStatus {
-    ACTIVE
-    COMPLETED
-    DROPPED
-}

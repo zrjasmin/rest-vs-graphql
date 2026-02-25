@@ -5,6 +5,9 @@ import { Trend } from "k6/metrics";
 const BASE_URL = __ENV.BASE_URL || "http://ba-api-standard:8080";
 const INSTRUCTOR_ID = __ENV.INSTRUCTOR_ID || "1";
 
+const payloadSize = new Trend('payload_size');
+
+
 export const options = {
   vus: Number(__ENV.VUS) || 10,
   iterations: Number(__ENV.ITERATIONS) || 300,
@@ -38,4 +41,7 @@ export default function () {
       sqlCountTrend.add(v);
     }
   }
+
+  payloadSize.add(res.body.length);
+
 }

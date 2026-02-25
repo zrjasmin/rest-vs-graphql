@@ -24,6 +24,7 @@ type Lesson {
 
 }
 
+
 type Assignment {
     id: ID!
     title: String!
@@ -63,6 +64,10 @@ enum EnrollmentStatus {
     CANCELLED
 }
 
+type StatusCount  {
+    active: Int!
+    completed: Int!
+}
 
 
 

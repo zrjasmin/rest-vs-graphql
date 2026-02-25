@@ -1,0 +1,8 @@
+spring:
+  test:
+    database:
+      replace: none
+
+  # nur falls du Flyway steuern willst:
+  flyway:
+    enabled: true   # oder false, wenn du es im Test nicht brauchst

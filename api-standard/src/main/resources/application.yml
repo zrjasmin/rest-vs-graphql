@@ -8,8 +8,7 @@ spring:
   application:
     name: api-standard
   graphql:
-    schema:
-      locations: classpath:graphql-standard/
+    path: /graphql
   profiles:
     active: seed
 
