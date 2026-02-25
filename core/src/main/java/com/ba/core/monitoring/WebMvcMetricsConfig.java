@@ -1,4 +1,4 @@
-package com.ba.api_standard.monitoring;
+package com.ba.core.monitoring;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;

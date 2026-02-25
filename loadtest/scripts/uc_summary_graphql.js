@@ -47,15 +47,14 @@ export default function () {
   const sqlTime =
     res.headers["X-SQL-Time-Ms"] || res.headers["x-sql-time-ms"];
 
-if (res.status !== 200) {
-  console.error(`Non-200: status=${res.status} body=${res.body}`);
-}
-  if (sqlCount) {
-    sqlCountTrend.add(Number(sqlCount));
-  }
-
-  if (sqlTime) {
-    sqlTimeTrend.add(Number(sqlTime));
-  }
+    if (res.status !== 200) {
+      console.error(`Non-200: status=${res.status} body=${res.body}`);
+    }
+  if (h !== undefined) {
+      const v = parseInt(Array.isArray(h) ? h[0] : h, 10);
+      if (!Number.isNaN(v)) {
+        sqlCountTrend.add(v);
+      }
+    }
   payloadSize.add(res.body.length);
 }

@@ -1,4 +1,4 @@
-package com.ba.api_standard.monitoring;
+package com.ba.core.monitoring;
 
 import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.springframework.stereotype.Component;

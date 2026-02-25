@@ -1,4 +1,4 @@
-package com.ba.api_standard.monitoring;
+package com.ba.core.monitoring;
 
 import org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer;
 import org.springframework.context.annotation.Bean;
