@@ -37,7 +37,6 @@ public class CourseOverviewGqlService {
     public EnrollmentStatus getEnrollmentStatus(long studentId, long courseId) {
         return enrollmentQueryRepository.findStatusByUserAndCourse(studentId, courseId).orElseThrow(()-> new NotFoundException("Enrollment not found"));
     }
-
     public List<Lesson> getLessons(long courseId) {
         return lessonRepository.findByCourse_IdOrderByPositionAsc(courseId);
     }
