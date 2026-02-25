@@ -23,15 +23,16 @@ public class EnrollmentQueryOptimizedAdapter implements EnrollmentQueryRepositor
     public Optional<EnrollmentStatus> findStatusByUserAndCourse(long studentId, long courseId) {
         // 1 small query, returns Optional<EnrollmentStatus>
         List<EnrollmentStatus> res = em.createQuery("""
-                select e.enrollmentStatus
-                from Enrollment e
-                where e.student.id = :studentId
-                  and e.course.id = :courseId
-                """, EnrollmentStatus.class)
+            select e.status
+            from Enrollment e
+            where e.student.id = :studentId
+              and e.course.id = :courseId
+            """, EnrollmentStatus.class)
                 .setParameter("studentId", studentId)
                 .setParameter("courseId", courseId)
                 .setMaxResults(1)
                 .getResultList();
+
 
         return res.stream().findFirst();
     }
@@ -63,8 +64,8 @@ public class EnrollmentQueryOptimizedAdapter implements EnrollmentQueryRepositor
 
         var rows = em.createQuery("""
                 select e.course.id,
-                       sum(case when e.enrollmentStatus = :active then 1 else 0 end),
-                       sum(case when e.enrollmentStatus = :completed then 1 else 0 end)
+                       sum(case when e.status = :active then 1 else 0 end),
+                       sum(case when e.status = :completed then 1 else 0 end)
                 from Enrollment e
                 where e.course.id in :courseIds
                 group by e.course.id

@@ -3,10 +3,11 @@ server:
 
 spring:
   application:
-    name: api-optimized-rest
+    name: api-optimized-graphql
   graphql:
+    path: /graphql
     schema:
-      locations: classpath:graphql-optimized/,classpath:graphql-core/
+      location: classpath*:graphql/**/*.graphqls
   docker:
     compose:
       enabled: false
@@ -20,3 +21,7 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+logging:
+  level:
+    org.springframework.graphql: DEBUG
+

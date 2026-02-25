@@ -16,7 +16,14 @@ WORKDIR /app
 
 ARG MODULE=api-standard
 
-COPY --from=build /app/${MODULE}/target/*.jar app.jar
+# Alle Jars aus target temporär kopieren
+COPY --from=build /app/${MODULE}/target/ /tmp/target/
+
+# Exakt das Boot-Jar auswählen (original-* ausschließen)
+RUN set -eux; \
+    JAR="$(ls -1 /tmp/target/*.jar | grep -v 'original-' | head -n 1)"; \
+    cp "$JAR" /app/app.jar; \
+    rm -rf /tmp/target
 
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -24,16 +24,19 @@ public class CourseSummaryFieldResolverNaive {
 
     @SchemaMapping(typeName = "InstructorCourseSummary", field = "instructorId")
     public long instructorId(InstructorCourseSummaryRef ref) {
+        System.out.println("resolver instructorId called");
         return ref.instructorId();
     }
 
     @SchemaMapping(typeName = "InstructorCourseSummary", field = "courses")
     public List<Course> courses(InstructorCourseSummaryRef ref) {
+        System.out.println("resolver courses called");
         return service.getCourses(ref.instructorId());
     }
 
     @SchemaMapping(typeName = "InstructorCourseSummary", field = "enrollmentCountsByCourse")
     public List<CourseCountModel> enrollmentCountsByCourse(InstructorCourseSummaryRef ref) {
+        System.out.println("resolver enrollmentCountsByCourse called");
         var courseIds = service.getCourses(ref.instructorId()).stream().map(Course::getId).toList();
 
         return service.getEnrollmentCountsByCourseIds(courseIds).entrySet().stream().map(e -> new CourseCountModel(e.getKey(), e.getValue())).toList();
@@ -41,6 +44,7 @@ public class CourseSummaryFieldResolverNaive {
 
     @SchemaMapping(typeName = "InstructorCourseSummary", field = "statusCountsByCourse")
     public List<CourseStatusCountModel> statusCountsByCourse(InstructorCourseSummaryRef ref) {
+        System.out.println("resolver statusCountsByCourse called");
         var courseIds = service.getCourses(ref.instructorId()).stream().map(Course::getId).toList();
 
         return service.getStatusCountsByCourseIds(courseIds).entrySet().stream().map(e -> new CourseStatusCountModel(e.getKey(), new StatusCountModel(e.getValue().active(), e.getValue().completed()))).toList();

@@ -9,12 +9,15 @@ import org.springframework.stereotype.Controller;
 @Controller
 public class QueryResolver {
     @QueryMapping(name = "courseOverviewOptimized")
-    public CourseOverviewRef courseOverview(@Argument long studentId, @Argument long courseId) {
+    public CourseOverviewRef courseOverview(
+            @Argument("studentId") long studentId,
+            @Argument("courseId") long courseId
+    ) {
         return new CourseOverviewRef(studentId, courseId);
     }
 
     @QueryMapping(name = "courseSummaryOptimized")
-    public InstructorCourseSummaryRef courseSummary(@Argument long instructorId) {
+    public InstructorCourseSummaryRef courseSummary(@Argument("instructorId") long instructorId) {
         return new InstructorCourseSummaryRef(instructorId);
     }
 }

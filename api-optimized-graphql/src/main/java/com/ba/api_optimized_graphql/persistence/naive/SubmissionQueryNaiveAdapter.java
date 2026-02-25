@@ -4,6 +4,7 @@ import com.ba.core.model.Assignment;
 import com.ba.core.model.Submission;
 import com.ba.core.repository.jpa.AssignmentRepository;
 import com.ba.core.repository.jpa.SubmissionRepository;
+import com.ba.core.repository.query.AssignmentQueryRepository;
 import com.ba.core.repository.query.SubmissionQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
@@ -56,8 +57,13 @@ public class SubmissionQueryNaiveAdapter implements SubmissionQueryRepository {
 
         Map<Long, Integer> result = new HashMap<>();
         for (Long courseId : courseIds) {
+            int count = 0;
 
-            int count = submissionRepo.findByAssignment_Id(courseId).size();
+            var assignments = assignmentRepo.findByCourse_Id(courseId);
+            for (var a : assignments) {
+                count += submissionRepo.findByAssignment_Id(a.getId()).size();
+            }
+
             result.put(courseId, count);
         }
         return result;

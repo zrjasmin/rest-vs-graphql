@@ -10,6 +10,7 @@ import com.ba.core.repository.query.AssignmentQueryRepository;
 import com.ba.core.repository.query.EnrollmentQueryRepository;
 import com.ba.core.repository.query.SubmissionQueryRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
+@Profile("naive")
 public class CourseOverviewGqlService {
 
     private final CourseRepository courseRepo;
@@ -32,7 +34,7 @@ public class CourseOverviewGqlService {
         return courseRepo.findById(courseId).orElseThrow(()-> new NotFoundException("Course not found: " + courseId));
     }
 
-    public EnrollmentStatus getEnrollmentStatus(long courseId, long studentId) {
+    public EnrollmentStatus getEnrollmentStatus(long studentId, long courseId) {
         return enrollmentQueryRepository.findStatusByUserAndCourse(studentId, courseId).orElseThrow(()-> new NotFoundException("Enrollment not found"));
     }
 

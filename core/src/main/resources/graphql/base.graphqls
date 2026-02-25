@@ -24,6 +24,7 @@ type Lesson {
 
 }
 
+
 type Assignment {
     id: ID!
     title: String!
