@@ -21,10 +21,10 @@ spring:
   jpa:
     hibernate:
       ddl-auto: none
-      open-in-view: false
-      properties:
-        hibernate:
-          generate_statistics: true
+    open-in-view: false
+    properties:
+      hibernate:
+        generate_statistics: true
   flyway:
     enabled: true
     locations: classpath:db/migration

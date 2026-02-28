@@ -2,16 +2,17 @@ import http from "k6/http";
 import { check } from "k6";
 import { Trend } from "k6/metrics";
 
-
-const BASE_URL = __ENV.BASE_URL || "http://api-standard:8080";
+const BASE_URL = __ENV.BASE_URL || "http://api-optimized-graphql:8080";
 const INSTRUCTOR_ID = __ENV.INSTRUCTOR_ID || "1";
 
-const payloadSize = new Trend('payload_size');
-
-
+const payloadSize = new Trend("payload_size");
 const sqlCountTrend = new Trend("sql_count");
-const sqlTimeTrend = new Trend("sql_time_ms");
 
+export const options = {
+  vus: Number(__ENV.VUS) || 1,
+  iterations: Number(__ENV.ITERATIONS) || 300,
+  summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)"],
+};
 export default function () {
   const query = `
     query($instructorId: ID!) {
@@ -25,7 +26,6 @@ export default function () {
       }
     }
   `;
-
   const payload = JSON.stringify({
     query,
     variables: { instructorId: INSTRUCTOR_ID },
@@ -36,25 +36,48 @@ export default function () {
     tags: { api: "GraphQL", uc: "CourseSummary" },
   });
 
-  check(res, {
+  // Robust: Wenn request komplett fehlschlägt (DNS/conn refused), nicht weiter auswerten
+  if (!res) return;
+
+  const ok = check(res, {
     "GQL status is 200": (r) => r.status === 200,
-    "GQL has no errors": (r) => !r.json("errors"),
+    "GQL has no errors": (r) => {
+      // GraphQL kann bei HTTP 200 trotzdem errors liefern
+      try {
+        const b = r.json();
+        return !b.errors || b.errors.length === 0;
+      } catch (_) {
+        return false;
+      }
+    },
   });
 
-  const sqlCount =
-    res.headers["X-SQL-Count"] || res.headers["x-sql-count"];
+  // Optional: Debug header nur einmal anzeigen
+  // if (__ITER === 0) console.log("GQL headers:", JSON.stringify(res.headers));
 
-  const sqlTime =
-    res.headers["X-SQL-Time-Ms"] || res.headers["x-sql-time-ms"];
+  // Wenn nicht ok, nicht messen (sonst verfälscht es Trends / payload)
+  if (!ok) {
+    // hilfreich für Debug
+    // console.error(`Non-OK: status=${res.status} body=${res.body}`);
+    return;
+  }
 
-    if (res.status !== 200) {
-      console.error(`Non-200: status=${res.status} body=${res.body}`);
+  // --- SQL Count aus Response-Headern holen (case-insensitive) ---
+  let h;
+  for (const k of Object.keys(res.headers)) {
+    if (k.toLowerCase() === "x-sql-statements") {
+      h = res.headers[k];
+      break;
     }
+  }
+
   if (h !== undefined) {
-      const v = parseInt(Array.isArray(h) ? h[0] : h, 10);
-      if (!Number.isNaN(v)) {
-        sqlCountTrend.add(v);
-      }
+    const v = parseInt(Array.isArray(h) ? h[0] : String(h), 10);
+    if (!Number.isNaN(v)) {
+      sqlCountTrend.add(v);
     }
-  payloadSize.add(res.body.length);
+  }
+
+  // Payload size (safe)
+  payloadSize.add((res.body && res.body.length) || 0);
 }

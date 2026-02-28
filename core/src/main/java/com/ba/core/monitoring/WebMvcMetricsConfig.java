@@ -15,7 +15,8 @@ public class WebMvcMetricsConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
+        System.out.println("WebMvcMetricsConfig loaded");
         registry.addInterceptor(interceptor)
-                .addPathPatterns("/api/**", "/graphql");
+                .addPathPatterns("/api/**");
     }
 }
