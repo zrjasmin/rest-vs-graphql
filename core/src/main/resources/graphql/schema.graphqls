@@ -15,6 +15,7 @@ type CourseOverview {
     progress: Progress!
     lessons: [Lesson!]!
     assignmentCountsByLesson: [LessonCount!]!
+    nextAssignment: NextAssignment
 }
 
 type Progress {
@@ -26,6 +27,13 @@ type Progress {
 type LessonCount {
     lessonId: ID!
     count: Int!
+}
+
+type NextAssignment {
+    id: ID!
+    title: String!
+    dueDate: String
+    daysLeft: Int
 }
 
 # ======================================================

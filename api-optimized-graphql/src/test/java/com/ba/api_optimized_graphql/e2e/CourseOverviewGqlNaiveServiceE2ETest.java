@@ -105,6 +105,8 @@ public class CourseOverviewGqlNaiveServiceE2ETest {
 
     @Test
     void courseOverview_e2e_returnsExpectedData() throws Exception {
+
+        var base = OffsetDateTime.now().plusDays(1);
         // ---- seed ----
         User instructor = persistUser("Instructor", "inst@test.com", Role.INSTRUCTOR);
         User student = persistUser("Student", "stud@test.com", Role.STUDENT);
@@ -115,9 +117,9 @@ public class CourseOverviewGqlNaiveServiceE2ETest {
         Lesson l1 = persistLesson("Lesson 1", course, 1);
         Lesson l2 = persistLesson("Lesson 2", course, 2);
 
-        Assignment a1 = persistAssignment("A1", l1);
-        persistAssignment("A2", l1);
-        Assignment a3 = persistAssignment("A3", l2);
+        Assignment a1 = persistAssignment("A1", l1, base.plusDays(1));
+        persistAssignment("A2", l1,base.plusDays(3));
+        Assignment a3 = persistAssignment("A3", l2, base.plusDays(5));
 
         persistSubmission(a1, student);
         persistSubmission(a3, student);
@@ -149,6 +151,7 @@ public class CourseOverviewGqlNaiveServiceE2ETest {
                     progress { submitted total progress }
                     lessons { id title position }
                     assignmentCountsByLesson { lessonId count }
+                    nextAssignment { id title dueDate daysLeft }
                   }
                 }
                 """;
@@ -216,6 +219,24 @@ public class CourseOverviewGqlNaiveServiceE2ETest {
         assertThat(c1).isEqualTo(2);
         assertThat(c2).isEqualTo(1);
 
+        res.path("data.courseOverviewOptimized.nextAssignment.id")
+                .entity(String.class)
+                .isEqualTo(String.valueOf(a1.getId()));
+
+        res.path("data.courseOverviewOptimized.nextAssignment.title")
+                .entity(String.class)
+                .isEqualTo("A1");
+
+        res.path("data.courseOverviewOptimized.nextAssignment.dueDate")
+                .entity(String.class)
+                .satisfies(s -> assertThat(s).isNotBlank());
+
+        Integer daysLeft = res.path("data.courseOverviewOptimized.nextAssignment.daysLeft")
+                .entity(Integer.class)
+                .get();
+
+        assertThat(daysLeft).isGreaterThanOrEqualTo(0);
+
 
     }
 
@@ -242,9 +263,8 @@ public class CourseOverviewGqlNaiveServiceE2ETest {
 
     }
 
-    private Assignment persistAssignment(String title, Lesson lesson) {
-        Assignment a = new Assignment(title, "desc", OffsetDateTime.now(), 100, lesson);
-
+    private Assignment persistAssignment(String title, Lesson lesson, OffsetDateTime dueDate) {
+        Assignment a = new Assignment(title, "desc", dueDate, 100, lesson);
         return assignmentRepo.saveAndFlush(a);
     }
 

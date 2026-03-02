@@ -2,6 +2,7 @@ package com.ba.api_optimized_graphql.resolver.field;
 
 import com.ba.api_optimized_graphql.model.CourseOverviewRef;
 import com.ba.api_optimized_graphql.model.LessonCountModel;
+import com.ba.api_optimized_graphql.model.NextAssignmentModel;
 import com.ba.api_optimized_graphql.model.ProgressModel;
 import com.ba.api_optimized_graphql.service.CourseOverviewGqlService;
 import com.ba.core.model.Course;
@@ -58,5 +59,10 @@ public class CourseOverviewFieldResolverNaive {
         int pct = total == 0 ? 0 : (int) Math.round((submitted * 100.0) / total);
 
         return new ProgressModel(submitted, total, pct);
+    }
+
+    @SchemaMapping(typeName = "CourseOverview", field = "nextAssignment")
+    public NextAssignmentModel nextAssignment(CourseOverviewRef ref) {
+        return service.getNextAssignment(ref.courseId());
     }
 }

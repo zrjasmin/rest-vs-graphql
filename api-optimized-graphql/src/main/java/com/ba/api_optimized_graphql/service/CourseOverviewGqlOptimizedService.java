@@ -2,6 +2,7 @@ package com.ba.api_optimized_graphql.service;
 
 import com.ba.api_optimized_graphql.model.CourseOverviewRef;
 import com.ba.api_optimized_graphql.model.LessonCountModel;
+import com.ba.api_optimized_graphql.model.NextAssignmentModel;
 import com.ba.api_optimized_graphql.model.ProgressModel;
 import com.ba.core.model.*;
 import com.ba.core.repository.jpa.CourseRepository;
@@ -12,13 +13,17 @@ import com.ba.core.repository.query.SubmissionQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 @Profile("optimized")
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CourseOverviewGqlOptimizedService {
 
     private final CourseRepository courseRepo;
@@ -99,6 +104,62 @@ public class CourseOverviewGqlOptimizedService {
         return out;
     }
 
+    public Map<CourseOverviewRef, NextAssignmentModel> getNextAssignmentByRefs(List<CourseOverviewRef> refs) {
+
+        List<Long> courseIds = distinctCourseIds(refs);
+        Map<Long, List<Lesson>> lessonsByCourseId = getLessonsByCourseIds(courseIds);
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        Map<Long, NextAssignmentModel> byCourseId = new HashMap<>();
+
+        for (Long courseId : courseIds) {
+
+            List<Long> lessonIds = lessonsByCourseId.getOrDefault(courseId, List.of())
+                    .stream()
+                    .map(Lesson::getId)
+                    .toList();
+
+            NextAssignmentModel model = null;
+
+            if (!lessonIds.isEmpty()) {
+                model = assignmentQuery
+                        .findNextAssignmentByLessonIds(lessonIds, now)
+                        .map(a -> {
+
+                            var due = a.getDueDate();
+                            String dueStr = due == null ? null : due.toString();
+
+                            Integer daysLeft = null;
+                            if (due != null) {
+                                long d = ChronoUnit.DAYS.between(
+                                        now.toLocalDate(),
+                                        due.toLocalDate()
+                                );
+                                daysLeft = (int) Math.max(0, d);
+                            }
+
+                            return new NextAssignmentModel(
+                                    a.getId(),
+                                    a.getTitle(),
+                                    dueStr,
+                                    daysLeft
+                            );
+                        })
+                        .orElse(null);
+            }
+
+            byCourseId.put(courseId, model);
+        }
+
+        Map<CourseOverviewRef, NextAssignmentModel> out = new LinkedHashMap<>();
+        for (CourseOverviewRef ref : refs) {
+            out.put(ref, byCourseId.get(ref.courseId()));
+        }
+
+        return out;
+    }
+
     // -------- helpers --------
 
     private List<Long> distinctCourseIds(List<CourseOverviewRef> refs) {
@@ -120,5 +181,5 @@ public class CourseOverviewGqlOptimizedService {
         return grouped;
     }
 
-    public record CourseStudentKey(long courseId, long studentId) {}
+
 }

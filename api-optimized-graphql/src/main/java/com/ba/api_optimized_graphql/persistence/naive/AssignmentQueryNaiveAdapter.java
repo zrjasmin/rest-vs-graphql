@@ -10,9 +10,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Repository
 @Profile("naive")
@@ -66,7 +64,7 @@ public class AssignmentQueryNaiveAdapter implements AssignmentQueryRepository {
 
     @Override
     public OpenTaskCounts countOpenUpcomingAndOverdue(long studentId, List<Long> courseIds, OffsetDateTime now) {
-        if (courseIds == null || courseIds.isEmpty()) return new OpenTaskCounts( 0L, 0L);
+        if (courseIds == null || courseIds.isEmpty()) return new OpenTaskCounts(0L, 0L);
 
         Long upcoming = 0L;
         Long overdue = 0L;
@@ -87,5 +85,19 @@ public class AssignmentQueryNaiveAdapter implements AssignmentQueryRepository {
         }
 
         return new OpenTaskCounts(upcoming, overdue);
+    }
+
+    @Override
+    public Optional<Assignment> findNextAssignmentByLessonIds(
+            Collection<Long> lessonIds,
+            OffsetDateTime now
+    ) {
+        if (lessonIds == null || lessonIds.isEmpty()) return Optional.empty();
+
+        var all = assignmentRepo.findByLesson_IdIn(lessonIds);
+
+        return all.stream()
+                .filter(a -> a.getDueDate() != null && !a.getDueDate().isBefore(now))
+                .min(Comparator.comparing(Assignment::getDueDate).thenComparing(Assignment::getId));
     }
 }

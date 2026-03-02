@@ -18,12 +18,15 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 @Testcontainers
 @DataJpaTest
@@ -31,7 +34,7 @@ import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 @ActiveProfiles("naive")
 @ComponentScan(basePackages = {
         "com.ba.api_optimized_graphql.persistence.naive",
-        "com.ba.api_optimized_graphl.persistence.optimized"
+        "com.ba.api_optimized_graphql.persistence.optimized"
 })
 @Import(CourseOverviewGqlService.class)
 public class CourseOverviewGqlServiceTest {
@@ -234,6 +237,80 @@ public class CourseOverviewGqlServiceTest {
 
         // then
         assertThat(total).isEqualTo(3);
+    }
+
+    @Test
+    void getNextAssignment_returnsEarliestFutureAssignment() {
+        // given
+        var instructor = persistUser("instructor","inst@test.com", Role.INSTRUCTOR);
+        var course = persistCourse("Course A", instructor);
+
+        var l1 = persistLesson("L1", course, 1);
+        var l2 = persistLesson("L2", course, 2);
+
+        var now = OffsetDateTime.now();
+
+        var a1 = new Assignment();
+        a1.setTitle("A1");
+        a1.setLesson(l1);
+        a1.setMaxPoints(100);
+        a1.setDueDate(now.plusDays(3)); // earliest
+        em.persist(a1);
+
+        var a2 = new Assignment();
+        a2.setTitle("A2");
+        a2.setLesson(l1);
+        a2.setMaxPoints(100);
+        a2.setDueDate(now.plusDays(5));
+        em.persist(a2);
+
+        var a3 = new Assignment();
+        a3.setTitle("B1");
+        a3.setLesson(l2);
+        a3.setMaxPoints(100);
+        a3.setDueDate(now.plusDays(7));
+        em.persist(a3);
+
+        em.flush();
+        em.clear();
+
+        // when
+        var next = service.getNextAssignment(course.getId());
+
+        // then
+        assertThat(next).isNotNull();
+        assertThat(next.id()).isEqualTo(a1.getId());
+        assertThat(next.title()).isEqualTo("A1");
+        assertThat(next.dueDate()).isNotNull();
+        assertThat(next.dueDate()).startsWith(a1.getDueDate().toLocalDate().toString());
+        assertThat(next.daysLeft()).isGreaterThanOrEqualTo(0); // robust ohne Clock
+    }
+
+    @Test
+    void getNextAssignment_returnsNull_whenNoFutureDueDates() {
+        // given
+        var instructor = persistUser("instructor","inst@test.com", Role.INSTRUCTOR);
+        var course = persistCourse("Course A", instructor);
+
+        var l1 = persistLesson("L1", course, 1);
+
+        var past = OffsetDateTime.now().minusDays(2);
+
+        var a1 = new Assignment();
+        a1.setTitle("A1");
+        a1.setLesson(l1);
+        a1.setMaxPoints(100);
+        a1.setDueDate(past);
+        em.persist(a1);
+
+        em.flush();
+        em.clear();
+
+        // when
+        var next = service.getNextAssignment(course.getId());
+
+        // then
+        assertThat(next).isNull();
     }
 
     // ----------------------------------------------------------------------

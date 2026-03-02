@@ -2,6 +2,7 @@ package com.ba.api_optimized_graphql.resolver.field;
 
 import com.ba.api_optimized_graphql.model.CourseOverviewRef;
 import com.ba.api_optimized_graphql.model.LessonCountModel;
+import com.ba.api_optimized_graphql.model.NextAssignmentModel;
 import com.ba.api_optimized_graphql.model.ProgressModel;
 import com.ba.api_optimized_graphql.service.CourseOverviewGqlOptimizedService;
 import com.ba.api_optimized_graphql.service.CourseOverviewGqlService;
@@ -47,5 +48,10 @@ public class CourseOverviewFieldResolverOptimized {
     @BatchMapping(typeName = "CourseOverview", field = "progress")
     public Map<CourseOverviewRef, ProgressModel> progress(List<CourseOverviewRef> refs) {
         return service.getProgressByRefs(refs);
+    }
+
+    @BatchMapping(typeName = "CourseOverview", field = "nextAssignment")
+    public Map<CourseOverviewRef, NextAssignmentModel> nextAssignment(List<CourseOverviewRef> refs) {
+        return service.getNextAssignmentByRefs(refs);
     }
 }
