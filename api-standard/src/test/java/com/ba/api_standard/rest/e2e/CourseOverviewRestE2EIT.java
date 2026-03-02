@@ -65,6 +65,9 @@ class CourseOverviewRestE2EIT {
 
     @Test
     void courseOverview_rest_endToEnd_returnsMappedDto() throws Exception {
+        OffsetDateTime base = OffsetDateTime.now(clock);
+
+
         // -------- Arrange: seed DB --------
         User instructor = new User();
         instructor.setName("Instructor");
@@ -108,19 +111,29 @@ class CourseOverviewRestE2EIT {
         a1.setTitle("a1");
         a1.setMaxPoints(70);
         a1.setLesson(l1);
-        a1.setDueDate(OffsetDateTime.now(clock).plusDays(1));
-        assignmentRepo.save(a1);
+        a1.setDueDate(base.plusDays(20));
+        assignmentRepo.saveAndFlush(a1);
 
         Assignment a2 = new Assignment();
         a2.setTitle("a2");
         a2.setMaxPoints(80);
         a2.setLesson(l1);
-        a2.setDueDate(OffsetDateTime.now(clock).plusDays(2));
-        assignmentRepo.save(a2);
+        a2.setDueDate(base.plusDays(30));
+        assignmentRepo.saveAndFlush(a2);
 
         long userId = student.getId();
         long courseId = course.getId();
 
+
+        System.out.println("BASE=" + base);
+        System.out.println("a1Due=" + base.plusDays(20));
+        System.out.println("a2Due=" + base.plusDays(30));
+
+        assignmentRepo.flush();
+        lessonRepo.flush();
+        enrollmentRepo.flush();
+        courseRepo.flush();
+        userRepo.flush();
 
         String url = "/api/students/" + userId + "/courses/" + courseId + "/details";
 
@@ -156,6 +169,12 @@ class CourseOverviewRestE2EIT {
 
                 .andExpect(jsonPath("$.lessons[?(@.lessonId == %d)].title".formatted(l2.getId()), contains("L2")))
                 .andExpect(jsonPath("$.lessons[?(@.lessonId == %d)].position".formatted(l2.getId()), contains(2)))
-                .andExpect(jsonPath("$.lessons[?(@.lessonId == %d)].assignmentCount".formatted(l2.getId()), contains(0)));
+                .andExpect(jsonPath("$.lessons[?(@.lessonId == %d)].assignmentCount".formatted(l2.getId()), contains(0)))
+
+                .andExpect(jsonPath("$.nextAssignment").exists())
+                .andExpect(jsonPath("$.nextAssignment.title").value("a1"))
+                .andExpect(jsonPath("$.nextAssignment.dueDate").isNotEmpty())
+                .andExpect(jsonPath("$.nextAssignment.daysLeft").isNumber())
+                .andExpect(jsonPath("$.nextAssignment.daysLeft").value(greaterThanOrEqualTo(0)));
     }
 }

@@ -12,6 +12,7 @@ type StudentDashboardResult {
     student: User
     activeEnrollments: [ActiveEnrollmentResult!]!
     taskTotals: TaskTotals!
+
 }
 
 type ActiveEnrollmentResult{
@@ -33,6 +34,8 @@ type TaskTotals {
     overdue: Int!
 }
 
+
+
 #-------------------
 # CourseOverview
 #------------------
@@ -42,6 +45,7 @@ type CourseOverviewResult {
     progress: CourseProgress!
     lessons: [Lesson!]!
     assignmentCountsByLessonId: [LessonAssignmentCount!]!
+    nextAssignment: NextAssignmentResult
 }
 
 type CourseProgress{
@@ -53,6 +57,13 @@ type CourseProgress{
 type LessonAssignmentCount {
     lessonId: ID!
     count: Int!
+}
+
+type NextAssignmentResult {
+    id: ID!
+    title: String!
+    dueDate: String
+    daysLeft: Int
 }
 
 #-------------------

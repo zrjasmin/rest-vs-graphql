@@ -29,6 +29,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+
 @Testcontainers
 @SpringBootTest(
         classes = ApiStandardApplication.class,
@@ -122,7 +124,7 @@ class CourseOverviewE2EIT {
         enrollment.setStudent(student);
         enrollment.setEnrolledAt(OffsetDateTime.now(clock));
         enrollment.setStatus(EnrollmentStatus.ACTIVE);
-        enrollment = enrollmentRepo.save(enrollment);
+        enrollmentRepo.save(enrollment);
 
         Lesson lesson = new Lesson();
         lesson.setCourse(course);
@@ -135,7 +137,8 @@ class CourseOverviewE2EIT {
         assignment.setMaxPoints(50);
         assignment.setLesson(lesson);
         assignment.setDueDate(OffsetDateTime.now(clock).plusDays(1));
-        assignmentJpaRepository.save(assignment);
+        assignment = assignmentJpaRepository.save(assignment);
+
 
         userJpaRepository.flush();
         courseJpaRepository.flush();
@@ -143,35 +146,35 @@ class CourseOverviewE2EIT {
         lessonQueryJpaRepository.flush();
         assignmentJpaRepository.flush();
 
-
         long userId = student.getId();
         long courseId = course.getId();
 
         String query = """
-                query($userId: ID!, $courseId: ID!) {
-                  courseOverview(userId: $userId, courseId: $courseId) {
-                    course { id }
-                    lessons { id }
-                    assignmentCountsByLessonId {
-                      lessonId
-                      count
-                    }
-                  }
+            query($userId: ID!, $courseId: ID!) {
+              courseOverview(userId: $userId, courseId: $courseId) {
+                course { id }
+                lessons { id }
+                assignmentCountsByLessonId {
+                  lessonId
+                  count
                 }
-                """;
-// --------------------
+                nextAssignment {
+                  id
+                  title
+                  dueDate
+                  daysLeft
+                }
+              }
+            }
+            """;
+
         // Act
-        // --------------------
-
-
         GraphQlTester.Response response = graphQlTester.document(query)
                 .variable("userId", String.valueOf(userId))
                 .variable("courseId", courseId)
                 .execute();
-        // --------------------
-        // Assert
-        // --------------------
 
+        // Assert
         response.path("courseOverview.course.id")
                 .entity(Long.class)
                 .isEqualTo(courseId);
@@ -183,5 +186,22 @@ class CourseOverviewE2EIT {
         response.path("courseOverview.assignmentCountsByLessonId[*].count")
                 .entityList(Integer.class)
                 .contains(1);
+
+        // ---- NEW: nextAssignment asserts ----
+        response.path("courseOverview.nextAssignment.id")
+                .entity(Long.class)
+                .isEqualTo(assignment.getId());
+
+        response.path("courseOverview.nextAssignment.title")
+                .entity(String.class)
+                .isEqualTo("Assignment 1");
+
+        response.path("courseOverview.nextAssignment.dueDate")
+                .entity(String.class)
+                .satisfies(s -> assertThat(s).isNotBlank());
+
+        response.path("courseOverview.nextAssignment.daysLeft")
+                .entity(Integer.class)
+                .satisfies(d -> assertThat(d).isGreaterThanOrEqualTo(0));
     }
 }

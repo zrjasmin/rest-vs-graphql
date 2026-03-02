@@ -1,12 +1,16 @@
 package com.ba.api_standard.rest.dto.response.student;
 
+import com.ba.api_standard.testcase.result.CourseOverviewResult;
+
 import java.util.List;
 
 public record CourseOverviewDto(
         CourseInfoDto courseInfoDto,
         String enrollmentStatus,
         ProgressDto progress,
-        List<LessonSummaryDto> lessons
+        List<LessonSummaryDto> lessons,
+        NextAssignmentDto nextAssignment
+
 ) {
 
     public record CourseInfoDto(
@@ -34,6 +38,14 @@ public record CourseOverviewDto(
             int position,
             int assignmentCount
     ) {}
+
+    public record NextAssignmentDto(
+            Long id,
+            String title,
+            String dueDate,
+            Integer daysLeft
+    ) {}
+
 
 
 }

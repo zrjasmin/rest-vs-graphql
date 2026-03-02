@@ -59,4 +59,17 @@ public interface AssignmentQueryJpaRepository extends JpaRepository<Assignment, 
             @Param("now") OffsetDateTime now
     );
 
+    @Query("""
+    select a
+    from Assignment a
+    where a.lesson.id in :lessonIds
+      and a.dueDate is not null
+      and a.dueDate >= :now
+    order by a.dueDate asc, a.id asc
+""")
+    List<Assignment> findNextAssignmentByLessonIdsRaw(
+            @Param("lessonIds") List<Long> lessonIds,
+            @Param("now") OffsetDateTime now
+    );
+
 }

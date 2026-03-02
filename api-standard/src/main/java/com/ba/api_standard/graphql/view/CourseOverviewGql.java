@@ -15,7 +15,8 @@ public record CourseOverviewGql(
         EnrollmentStatus enrollmentStatus,
         CourseProgress progress,
         List<Lesson> lessons,
-        List<LessonAssignmentCount> assignmentCountsByLessonId
+        List<LessonAssignmentCount> assignmentCountsByLessonId,
+        NextAssignment nextAssignment
 ) {
 
     public static CourseOverviewGql from(CourseOverviewResult r) {
@@ -27,6 +28,16 @@ public record CourseOverviewGql(
                 .map(e -> new LessonAssignmentCount(e.getKey(), e.getValue() == null ? 0 : e.getValue()))
                 .toList();
 
+        var next = r.nextAssignment();
+
+        NextAssignment gqlNext = next == null ? null :
+                new NextAssignment(
+                        next.id(),
+                        next.title(),
+                        next.dueDate(),
+                        next.daysLeft()
+                );
+
         System.out.println("Map" +map);
         return new CourseOverviewGql(
                 r.course(),
@@ -37,11 +48,19 @@ public record CourseOverviewGql(
                         r.progress().progress()
                 ),
                 r.lessons(),
-                list
+                list,
+                gqlNext
         );
     }
 
     public record CourseProgress(int submitted, int total, int progress) {}
 
     public record LessonAssignmentCount(Long lessonId, Integer count) {}
+
+    public record NextAssignment(
+            Long id,
+            String title,
+            String dueDate,
+            Integer daysLeft
+    ) {}
 }

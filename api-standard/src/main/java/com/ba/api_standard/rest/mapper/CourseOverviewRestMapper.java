@@ -34,11 +34,22 @@ public final class CourseOverviewRestMapper {
                 r.progress().progress()
         );
 
+        var next = r.nextAssignment();
+        CourseOverviewDto.NextAssignmentDto nextDto =
+                next == null ? null :
+                        new CourseOverviewDto.NextAssignmentDto(
+                                next.id(),
+                                next.title(),
+                                next.dueDate(),
+                                next.daysLeft()
+                        );
+
         return new CourseOverviewDto(
                 courseDto,
                 r.enrollmentStatus().name(),
                 progress,
-                lessons
+                lessons,
+                nextDto
         );
     }
 

@@ -13,6 +13,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+
 @Profile("graphql")
 class CourseOverviewGqlTest {
 
@@ -23,12 +24,20 @@ class CourseOverviewGqlTest {
         Lesson l1 = mock(Lesson.class);
         Lesson l2 = mock(Lesson.class);
 
+        var next = new CourseOverviewResult.NextAssignment(
+                10L,
+                "A1",
+                "2026-03-10T10:00:00+01:00",
+                8
+        );
+
         CourseOverviewResult result = new CourseOverviewResult(
                 course,
                 EnrollmentStatus.ACTIVE,
                 new Progress(2, 5, 40),
                 List.of(l1, l2),
-                Map.of(100L, 3, 200L, 1)
+                Map.of(100L, 3, 200L, 1),
+                next // <-- NEU
         );
 
         // Act
@@ -50,6 +59,13 @@ class CourseOverviewGqlTest {
                         org.assertj.core.groups.Tuple.tuple(100L, 3),
                         org.assertj.core.groups.Tuple.tuple(200L, 1)
                 );
+
+        // nextAssignment
+        assertThat(gql.nextAssignment()).isNotNull();
+        assertThat(gql.nextAssignment().id()).isEqualTo(10L);
+        assertThat(gql.nextAssignment().title()).isEqualTo("A1");
+        assertThat(gql.nextAssignment().dueDate()).isEqualTo("2026-03-10T10:00:00+01:00");
+        assertThat(gql.nextAssignment().daysLeft()).isEqualTo(8);
     }
 
     @Test
@@ -62,7 +78,8 @@ class CourseOverviewGqlTest {
                 EnrollmentStatus.ACTIVE,
                 new Progress(0, 0, 0),
                 List.of(),
-                null
+                null,
+                null // <-- NEU
         );
 
         // Act
@@ -70,6 +87,7 @@ class CourseOverviewGqlTest {
 
         // Assert
         assertThat(gql.assignmentCountsByLessonId()).isEmpty();
+        assertThat(gql.nextAssignment()).isNull();
     }
 
     @Test
@@ -85,7 +103,8 @@ class CourseOverviewGqlTest {
                 EnrollmentStatus.ACTIVE,
                 new Progress(1, 2, 50),
                 List.of(),
-                map
+                map,
+                null // <-- NEU
         );
 
         // Act
@@ -98,5 +117,7 @@ class CourseOverviewGqlTest {
                     assertThat(entry.lessonId()).isEqualTo(100L);
                     assertThat(entry.count()).isEqualTo(0);
                 });
+
+        assertThat(gql.nextAssignment()).isNull();
     }
 }

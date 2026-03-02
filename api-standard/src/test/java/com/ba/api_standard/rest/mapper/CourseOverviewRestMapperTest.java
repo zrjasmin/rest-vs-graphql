@@ -48,12 +48,20 @@ class CourseOverviewRestMapperTest {
         // Map enthält nur Count für l1 -> l2 soll default 0 bekommen
         Map<Long, Integer> assignmentCounts = Map.of(101L, 3);
 
+        var next = new CourseOverviewResult.NextAssignment(
+                10L,
+                "A1",
+                "2026-03-10T10:00:00+01:00",
+                8
+        );
+
         CourseOverviewResult result = new CourseOverviewResult(
                 course,
                 EnrollmentStatus.ACTIVE,
                 new Progress(2, 5, 40),
                 List.of(l1, l2),
-                assignmentCounts
+                assignmentCounts,
+                next
         );
 
         // Act

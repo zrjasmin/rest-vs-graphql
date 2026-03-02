@@ -15,6 +15,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
@@ -29,13 +32,16 @@ public class CourseOverviewTestCase {
     private final EnrollmentQueryRepository enrollmentQueryRepository;
     private final SubmissionQueryRepository submissionQueryRepository;
 
+    private final Clock clock;
+
     public CourseOverviewTestCase(
             CourseRepository courseRepository,
             LessonRepository lessonRepository,
             AssignmentRepository assignmentRepository,
             AssignmentQueryRepository assignmentQueryRepository,
             EnrollmentQueryRepository enrollmentQueryRepository,
-            SubmissionQueryRepository submissionQueryRepository
+            SubmissionQueryRepository submissionQueryRepository,
+            Clock clock
     ) {
         this.courseRepository = courseRepository;
         this.lessonRepository = lessonRepository;
@@ -43,6 +49,7 @@ public class CourseOverviewTestCase {
         this.assignmentQueryRepository = assignmentQueryRepository;
         this.enrollmentQueryRepository = enrollmentQueryRepository;
         this.submissionQueryRepository = submissionQueryRepository;
+        this.clock = clock;
     }
 
     public CourseOverviewResult getCourseOverview(long courseId, long userId) {
@@ -79,12 +86,37 @@ public class CourseOverviewTestCase {
 
         var progress = new CourseOverviewResult.Progress(submittedAssignments, totalAssignments, percentage);
 
+        var now = OffsetDateTime.now(clock);
+
+        var nextEntity = lessonIds.isEmpty()
+                ? null
+                : assignmentQueryRepository.findNextAssignmentByLessonIds(lessonIds, now).orElse(null);
+
+        // (Schema/REST/GraphQL kann String wollen -> dann dueDate.toString())
+        CourseOverviewResult.NextAssignment nextAssignment =
+                nextEntity == null ? null :
+                        new CourseOverviewResult.NextAssignment(
+                                nextEntity.getId(),
+                                nextEntity.getTitle(),
+                                nextEntity.getDueDate() == null ? null : nextEntity.getDueDate().toString(),
+                                nextEntity.getDueDate() == null ? null : (int) Math.max(
+                                        0,
+                                        java.time.temporal.ChronoUnit.DAYS.between(
+                                                now.toLocalDate(),
+                                                nextEntity.getDueDate().toLocalDate()
+                                        )
+                                )
+                        );
+
+        System.out.println("NOW=" + now);
+        System.out.println("NEXT=" + (nextEntity == null ? null : nextEntity.getTitle() + " due=" + nextEntity.getDueDate()));
         return new CourseOverviewResult(
                 course,
                 status,
                 progress,
                 lessons,
-                assignmentCounts
+                assignmentCounts,
+                nextAssignment
         );
 
     }

@@ -13,6 +13,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
+import java.time.Clock;
+
 @TestConfiguration
 public class ApiStandardJpaTestConfig {
 
@@ -48,6 +50,7 @@ public class ApiStandardJpaTestConfig {
     }
 
 
+   ;
     @Bean
     CourseOverviewTestCase courseOverviewTestCase(
             CourseRepository courseRepository,
@@ -55,7 +58,8 @@ public class ApiStandardJpaTestConfig {
             AssignmentRepository assignmentRepository,
             AssignmentQueryRepository assignmentQueryRepository,
             EnrollmentQueryRepository enrollmentQueryRepository,
-            SubmissionQueryRepository submissionQueryRepository
+            SubmissionQueryRepository submissionQueryRepository,
+            Clock clock
     ) {
         return new CourseOverviewTestCase(
                 courseRepository,
@@ -63,7 +67,8 @@ public class ApiStandardJpaTestConfig {
                 assignmentRepository,
                 assignmentQueryRepository,
                 enrollmentQueryRepository,
-                submissionQueryRepository
+                submissionQueryRepository,
+                clock
         );
     }
 

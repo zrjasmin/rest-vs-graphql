@@ -37,6 +37,7 @@ class CourseOverviewTestCaseControllerTest {
         long userId = 10L;
         long courseId = 20L;
 
+
         // Minimaler Result für Mapping:
         // WICHTIG: Falls CourseOverviewGql.from(...) mehr Felder liest (z.B. course.getTitle()),
         // musst du die entsprechenden Getter hier stubs hinzufügen.
@@ -48,12 +49,20 @@ class CourseOverviewTestCaseControllerTest {
         when(l1.getId()).thenReturn(100L);
         when(l2.getId()).thenReturn(200L);
 
+        var next = new CourseOverviewResult.NextAssignment(
+                10L,
+                "A1",
+                "2026-03-10T10:00:00+01:00",
+                8
+        );
+
         CourseOverviewResult rm = new CourseOverviewResult(
                 course,
                 EnrollmentStatus.ACTIVE,
                 new CourseOverviewResult.Progress(2, 5, 40),
                 List.of(l1, l2),
-                Map.of(100L, 3, 200L, 1)
+                Map.of(100L, 3, 200L, 1),
+                next
         );
 
         when(testCase.getCourseOverview(courseId, userId)).thenReturn(rm);
