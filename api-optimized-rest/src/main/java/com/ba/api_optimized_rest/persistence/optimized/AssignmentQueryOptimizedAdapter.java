@@ -1,5 +1,6 @@
 package com.ba.api_optimized_rest.persistence.optimized;
 
+import com.ba.core.model.Assignment;
 import com.ba.core.repository.query.AssignmentQueryRepository;
 import com.ba.core.repository.result.OpenTaskCounts;
 import jakarta.persistence.EntityManager;
@@ -8,8 +9,10 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Repository
@@ -38,6 +41,8 @@ public class AssignmentQueryOptimizedAdapter implements AssignmentQueryRepositor
                 r -> ((Long) r[1]).intValue()
         ));
     }
+
+
 
     @Override
     public Map<Long, Integer> countAssignmentsByCourseIds(List<Long> courseIds) {
@@ -110,5 +115,26 @@ public class AssignmentQueryOptimizedAdapter implements AssignmentQueryRepositor
         return new OpenTaskCounts(upcoming, overdue);
     }
 
+    @Override
+    public Optional<Assignment> findNextAssignmentByLessonIds(
+            Collection<Long> lessonIds,
+            OffsetDateTime now
+    ) {
+        if (lessonIds == null || lessonIds.isEmpty()) return Optional.empty();
+
+        return em.createQuery("""
+            select a
+            from Assignment a
+            where a.lesson.id in :lessonIds
+              and a.dueDate is not null
+              and a.dueDate >= :now
+            order by a.dueDate asc, a.id asc
+            """, Assignment.class)
+                .setParameter("lessonIds", lessonIds)
+                .setParameter("now", now)
+                .setMaxResults(1)
+                .getResultStream()
+                .findFirst();
+    }
 
 }

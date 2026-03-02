@@ -65,8 +65,7 @@ class CourseOverviewRestOptimizedServiceE2ETest {
     @Transactional
     void getCourseOverview_e2e_returnsOverview_andProgress_andLessonAssignmentCounts() throws Exception {
         // ---------- Arrange ----------
-        OffsetDateTime t1 = OffsetDateTime.parse("2026-02-01T10:00:00+01:00");
-        OffsetDateTime t2 = OffsetDateTime.parse("2026-02-01T12:00:00+01:00");
+        var base = OffsetDateTime.now().plusDays(1);
 
         // Users
         User instructor = new User();
@@ -106,21 +105,21 @@ class CourseOverviewRestOptimizedServiceE2ETest {
         a1.setLesson(l1);
         a1.setTitle("a1");
         a1.setMaxPoints(100);
-        a1.setDueDate(OffsetDateTime.parse("2026-02-05T10:00:00+01:00"));
+        a1.setDueDate(base.plusDays(1));
         em.persist(a1);
 
         Assignment a2 = new Assignment();
         a2.setLesson(l1);
         a2.setTitle("a2");
         a2.setMaxPoints(100);
-        a2.setDueDate(OffsetDateTime.parse("2026-02-05T10:00:00+01:00"));
+        a2.setDueDate(base.plusDays(3));
         em.persist(a2);
 
         Assignment a3 = new Assignment();
         a3.setLesson(l2);
-        a3.setTitle("a1");
+        a3.setTitle("a3");
         a3.setMaxPoints(100);
-        a3.setDueDate(OffsetDateTime.parse("2026-02-05T10:00:00+01:00"));
+        a3.setDueDate(base.plusDays(5));
         em.persist(a3);
 
         // Enrollment (status should appear)
@@ -128,20 +127,20 @@ class CourseOverviewRestOptimizedServiceE2ETest {
         enrollment.setStudent(student);
         enrollment.setCourse(course);
         enrollment.setStatus(EnrollmentStatus.ACTIVE);
-        enrollment.setEnrolledAt(OffsetDateTime.parse("2026-01-01T10:00:00+01:00"));
+        enrollment.setEnrolledAt(base.minusDays(5));
         em.persist(enrollment);
 
         // Submissions: student submitted 2 out of 3 => progress = floor(2*100/3)=66
         Submission s1 = new Submission();
         s1.setAssignment(a1);
         s1.setStudent(student);
-        s1.setSubmittedAt(t1);
+        s1.setSubmittedAt(base.plusDays(2));
         em.persist(s1);
 
         Submission s2 = new Submission();
         s2.setAssignment(a2);
         s2.setStudent(student);
-        s2.setSubmittedAt(t2);
+        s2.setSubmittedAt(base.plusDays(1));
         em.persist(s2);
 
         flushAndClear();
@@ -187,7 +186,14 @@ class CourseOverviewRestOptimizedServiceE2ETest {
                         containsInAnyOrder(
                                 l1.getId().intValue(),
                                 l2.getId().intValue()
-                        )));
+                        )))
+
+                // nextAssignment
+                .andExpect(jsonPath("$.nextAssignment").isNotEmpty())
+                .andExpect(jsonPath("$.nextAssignment.id").value(a1.getId().intValue()))
+                .andExpect(jsonPath("$.nextAssignment.title").value("a1"))
+                .andExpect(jsonPath("$.nextAssignment.dueDate").exists())
+                .andExpect(jsonPath("$.nextAssignment.daysLeft", greaterThanOrEqualTo(0)));
     }
 
     @Test
@@ -223,6 +229,7 @@ class CourseOverviewRestOptimizedServiceE2ETest {
                 .andExpect(jsonPath("$.enrollmentStatus").value("NONE"))
                 .andExpect(jsonPath("$.progress.submitted").value(0))
                 .andExpect(jsonPath("$.progress.total").value(0))
-                .andExpect(jsonPath("$.progress.progress").value(0));
+                .andExpect(jsonPath("$.progress.progress").value(0))
+                .andExpect(jsonPath("$.nextAssignment").isEmpty());
     }
 }

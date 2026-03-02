@@ -1,5 +1,6 @@
 package com.ba.api_optimized_rest.persistence.naive;
 
+import com.ba.core.model.Assignment;
 import com.ba.core.model.Submission;
 import com.ba.core.repository.jpa.AssignmentRepository;
 import com.ba.core.repository.jpa.SubmissionRepository;
@@ -10,9 +11,7 @@ import org.springframework.stereotype.Repository;
 import lombok.RequiredArgsConstructor;
 
 import java.time.OffsetDateTime;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 @Repository
@@ -83,6 +82,22 @@ public class AssignmentQueryNaiveAdapter implements AssignmentQueryRepository {
 
         return new OpenTaskCounts(upcoming, overdue);
 
+    }
+
+    @Override
+    public Optional<Assignment> findNextAssignmentByLessonIds(
+            Collection<Long> lessonIds,
+            OffsetDateTime now
+    ) {
+        if (lessonIds == null || lessonIds.isEmpty()) return Optional.empty();
+
+        var all = assignmentRepo.findByLesson_IdIn(lessonIds);
+
+        return all.stream()
+                .filter(a -> a.getDueDate() != null && !a.getDueDate().isBefore(now))
+                .min(Comparator
+                        .comparing(Assignment::getDueDate)
+                        .thenComparing(Assignment::getId));
     }
 
 }

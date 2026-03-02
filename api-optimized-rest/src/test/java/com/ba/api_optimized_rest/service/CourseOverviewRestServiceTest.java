@@ -38,6 +38,8 @@ import static org.assertj.core.api.Assertions.*;
 @Import(CourseOverviewRestService.class)
 class CourseOverviewRestServiceTest {
 
+
+
     @Container
     static final PostgreSQLContainer<?> postgres =
             new PostgreSQLContainer<>("postgres:16")
@@ -65,6 +67,7 @@ class CourseOverviewRestServiceTest {
     void getCourseOverview_returnsExpectedOverview_andCalculatesProgress() {
         // ---------- Arrange (persist test data) ----------
         // NOTE: Passe die Konstruktoren/Builder an eure Entities an.
+        var now = OffsetDateTime.parse("2026-03-02T10:00:00+01:00");
 
         User instructor = new User(/* ... */);
         instructor.setName("Dr. Ada");
@@ -100,7 +103,7 @@ class CourseOverviewRestServiceTest {
         Assignment a1 = new Assignment(/* ... */);
         a1.setLesson(l1);
         a1.setMaxPoints(100);
-        a1.setDueDate(OffsetDateTime.now().plusDays(7));
+        a1.setDueDate(now.plusDays(7));
         a1.setTitle("a1");
         em.persist(a1);
 
@@ -108,7 +111,7 @@ class CourseOverviewRestServiceTest {
         a2.setTitle("a2");
         a2.setLesson(l1);
         a2.setMaxPoints(70);
-        a2.setDueDate(OffsetDateTime.now().plusDays(8));
+        a2.setDueDate(now.plusDays(8));
 
         em.persist(a2);
 
@@ -116,7 +119,7 @@ class CourseOverviewRestServiceTest {
         a3.setTitle("a3");
         a3.setLesson(l2);
         a3.setMaxPoints(100);
-        a3.setDueDate(OffsetDateTime.now().plusDays(9));
+        a3.setDueDate(now.plusDays(9));
 
         em.persist(a3);
 
@@ -125,20 +128,20 @@ class CourseOverviewRestServiceTest {
         enrollment.setStudent(student);
         enrollment.setCourse(course);
         enrollment.setStatus(EnrollmentStatus.ACTIVE);
-        enrollment.setEnrolledAt(OffsetDateTime.now().minusDays(2));
+        enrollment.setEnrolledAt(now.minusDays(2));
         em.persist(enrollment);
 
         // Submissions: student submitted 2 of 3 assignments => progress = floor(2*100/3)=66
         Submission s1 = new Submission(/* ... */);
         s1.setAssignment(a1);
         s1.setStudent(student);
-        s1.setSubmittedAt(OffsetDateTime.now());
+        s1.setSubmittedAt(now);
         em.persist(s1);
 
         Submission s2 = new Submission(/* ... */);
         s2.setAssignment(a2);
         s2.setStudent(student);
-        s2.setSubmittedAt(OffsetDateTime.now().plusHours(2));
+        s2.setSubmittedAt(now.plusHours(2));
         em.persist(s2);
 
 
@@ -173,5 +176,11 @@ class CourseOverviewRestServiceTest {
 
         assertThat(res.lessons().get(1).position()).isEqualTo(2);
         assertThat(res.lessons().get(1).assignmentsCount()).isEqualTo(1);
+
+        assertThat(res.nextAssignment()).isNotNull();
+        assertThat(res.nextAssignment().id()).isEqualTo(a1.getId());
+        assertThat(res.nextAssignment().title()).isEqualTo("a1");
+        assertThat(res.nextAssignment().dueDate()).isEqualTo(a1.getDueDate());
+        assertThat(res.nextAssignment().daysLeft()).isEqualTo(7L);
     }
 }

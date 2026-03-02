@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -29,6 +31,8 @@ public class CourseOverviewRestService {
     private final SubmissionQueryRepository submissionQueryRepository;
 
     public CourseOverviewResponse getCourseOverview(long studentId, long courseId) {
+
+        OffsetDateTime now = OffsetDateTime.now();
 
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new IllegalArgumentException("Course not found"));
@@ -57,6 +61,25 @@ public class CourseOverviewRestService {
                 ? 0
                 : (int) ((submitted * 100) / totalAssignments);
 
+        var nextAssignmentEntity =
+                assignmentQueryRepository
+                        .findNextAssignmentByLessonIds(lessonIds, now)
+                        .orElse(null);
+
+        var nextAssignmentDto = nextAssignmentEntity == null
+                ? null
+                : new CourseOverviewResponse.NextAssignmentViewDto(
+                nextAssignmentEntity.getId(),
+                nextAssignmentEntity.getTitle(), // ggf. anpassen
+                nextAssignmentEntity.getDueDate(),
+                Math.max(
+                        0,
+                        ChronoUnit.DAYS.between(
+                                now.toLocalDate(),
+                                nextAssignmentEntity.getDueDate().toLocalDate()
+                        )
+                )
+        );
 
         return new CourseOverviewResponse(
                 courseId,
@@ -71,8 +94,14 @@ public class CourseOverviewRestService {
                         l.getPosition(),
                         assignmentCounts.getOrDefault(l.getId(), 0)
 
-                )).toList()
+                )).toList(),
+                nextAssignmentDto
+
+
         );
+
+
+
     }
 
 }

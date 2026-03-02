@@ -1,5 +1,6 @@
 package com.ba.core.repository.query;
 
+import com.ba.core.model.Assignment;
 import com.ba.core.repository.result.OpenTaskCounts;
 import java.time.OffsetDateTime;
 import java.util.Collection;
@@ -9,7 +10,7 @@ import java.util.Optional;
 
 public interface AssignmentQueryRepository {
 
-    Optional<OffsetDateTime> findNextDueDateByLessonIds(Collection<Long> lessonIds, OffsetDateTime now);
+    Optional<Assignment> findNextAssignmentByLessonIds(Collection<Long> lessonIds, OffsetDateTime now);
 
     Map<Long, Integer> countAssignmentsByLessonIds(List<Long> lessonIds);
 
