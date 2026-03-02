@@ -9,23 +9,23 @@ const payloadSize = new Trend("payload_size");
 const sqlCountTrend = new Trend("sql_count");
 
 export const options = {
-  vus: Number(__ENV.VUS) || 1,
+  vus: Number(__ENV.VUS) || 10,
   iterations: Number(__ENV.ITERATIONS) || 300,
   summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)"],
 };
 export default function () {
   const query = `
-    query($instructorId: ID!) {
-      instructorCourseSummary(instructorId: $instructorId) {
-        instructorId
-        courses { id title description}
-        enrollmentCountsByCourseId { courseId count }
-        statusCountsByCourseId { courseId status { active completed } }
-        assignmentCountsByCourseId { courseId count }
-        submissionCountsByCourseId { courseId count }
-      }
+  query($instructorId: ID!) {
+    courseSummaryOptimized(instructorId: $instructorId) {
+      instructorId
+      courses { id title description }
+      enrollmentCountsByCourse { courseId count }
+      statusCountsByCourse { courseId statusCount { active completed } }
+      assignmentCountsByCourse { courseId count }
+      submissionCountsByCourse { courseId count }
     }
-  `;
+  }
+`;
   const payload = JSON.stringify({
     query,
     variables: { instructorId: INSTRUCTOR_ID },

@@ -14,7 +14,19 @@ export const options = {
   summaryTrendStats: ["avg", "min", "med", "max", "p(90)", "p(95)"],
 };
 
-
+export default function () {
+  const query = `
+  query($instructorId: ID!) {
+    courseSummaryOptimized(instructorId: $instructorId) {
+      instructorId
+      courses { id title description }
+      enrollmentCountsByCourse { courseId count }
+      statusCountsByCourse { courseId statusCount { active completed } }
+      assignmentCountsByCourse { courseId count }
+      submissionCountsByCourse { courseId count }
+    }
+  }
+`;
 
 export default function () {
   const url = `${BASE_URL}/api/instructors/${INSTRUCTOR_ID}/courses/summary`;
