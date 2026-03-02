@@ -65,8 +65,7 @@ class CourseOverviewRestNaiveServiceE2ETest {
     @Transactional
     void getCourseOverview_e2e_returnsOverview_andProgress_andLessonAssignmentCounts() throws Exception {
         // ---------- Arrange ----------
-        var base = OffsetDateTime.now().plusDays(1);
-
+        var base = OffsetDateTime.parse("2026-03-02T10:00:00+01:00");
         // Users
         User instructor = new User();
         instructor.setName("Dr. Ada");
@@ -192,8 +191,14 @@ class CourseOverviewRestNaiveServiceE2ETest {
                 .andExpect(jsonPath("$.nextAssignment").isNotEmpty())
                 .andExpect(jsonPath("$.nextAssignment.id").value(a1.getId().intValue()))
                 .andExpect(jsonPath("$.nextAssignment.title").value("a1"))
-                .andExpect(jsonPath("$.nextAssignment.dueDate").exists())
-                .andExpect(jsonPath("$.nextAssignment.daysLeft", greaterThanOrEqualTo(0)));
+
+// ✅ dueDate ist jetzt String (ISO-LocalDate)
+                .andExpect(jsonPath("$.nextAssignment.dueDate").value(
+                        a1.getDueDate().toLocalDate().toString()
+                ))
+
+// ✅ daysLeft ist jetzt Integer (hier: base +1 vs base => 1)
+                .andExpect(jsonPath("$.nextAssignment.daysLeft").value(1));
     }
 
     @Test

@@ -123,13 +123,13 @@ public class AssignmentQueryOptimizedAdapter implements AssignmentQueryRepositor
         if (lessonIds == null || lessonIds.isEmpty()) return Optional.empty();
 
         return em.createQuery("""
-            select a
-            from Assignment a
-            where a.lesson.id in :lessonIds
-              and a.dueDate is not null
-              and a.dueDate >= :now
-            order by a.dueDate asc, a.id asc
-            """, Assignment.class)
+                        select a
+                        from Assignment a
+                        where a.lesson.id in :lessonIds
+                          and a.dueDate is not null
+                          and a.dueDate >= :now
+                        order by a.dueDate asc, a.id asc
+                        """, Assignment.class)
                 .setParameter("lessonIds", lessonIds)
                 .setParameter("now", now)
                 .setMaxResults(1)

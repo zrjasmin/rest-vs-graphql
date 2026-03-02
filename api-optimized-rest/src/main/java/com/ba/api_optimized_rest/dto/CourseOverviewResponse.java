@@ -20,5 +20,10 @@ public record CourseOverviewResponse(
 
     public record LessonDto(long id, String title, int position, int assignmentsCount) {}
 
-    public record NextAssignmentViewDto(Long id, String title, OffsetDateTime dueDate, Long daysLeft) {}
+    public record NextAssignmentViewDto(
+            Long id,
+            String title,
+            String dueDate,
+            Integer daysLeft) {
+    }
 }

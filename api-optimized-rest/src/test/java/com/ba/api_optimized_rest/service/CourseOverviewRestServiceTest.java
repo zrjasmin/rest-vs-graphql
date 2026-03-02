@@ -2,11 +2,6 @@ package com.ba.api_optimized_rest.service;
 
 import com.ba.api_optimized_rest.dto.CourseOverviewResponse;
 import com.ba.core.model.*;
-import com.ba.core.repository.jpa.CourseRepository;
-import com.ba.core.repository.jpa.LessonRepository;
-import com.ba.core.repository.query.AssignmentQueryRepository;
-import com.ba.core.repository.query.EnrollmentQueryRepository;
-import com.ba.core.repository.query.SubmissionQueryRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -23,7 +18,6 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import jakarta.persistence.EntityManager;
 
 import java.time.OffsetDateTime;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -37,8 +31,6 @@ import static org.assertj.core.api.Assertions.*;
 })
 @Import(CourseOverviewRestService.class)
 class CourseOverviewRestServiceTest {
-
-
 
     @Container
     static final PostgreSQLContainer<?> postgres =
@@ -59,14 +51,11 @@ class CourseOverviewRestServiceTest {
     }
 
     @Autowired EntityManager em;
-
     @Autowired CourseOverviewRestService service;
-
 
     @Test
     void getCourseOverview_returnsExpectedOverview_andCalculatesProgress() {
-        // ---------- Arrange (persist test data) ----------
-        // NOTE: Passe die Konstruktoren/Builder an eure Entities an.
+        // ---------- Arrange ----------
         var now = OffsetDateTime.parse("2026-03-02T10:00:00+01:00");
 
         User instructor = new User(/* ... */);
@@ -99,7 +88,6 @@ class CourseOverviewRestServiceTest {
         l2.setPosition(2);
         em.persist(l2);
 
-        // 2 Assignments in Lesson 1, 1 Assignment in Lesson 2  => totalAssignments = 3
         Assignment a1 = new Assignment(/* ... */);
         a1.setLesson(l1);
         a1.setMaxPoints(100);
@@ -112,7 +100,6 @@ class CourseOverviewRestServiceTest {
         a2.setLesson(l1);
         a2.setMaxPoints(70);
         a2.setDueDate(now.plusDays(8));
-
         em.persist(a2);
 
         Assignment a3 = new Assignment(/* ... */);
@@ -120,10 +107,8 @@ class CourseOverviewRestServiceTest {
         a3.setLesson(l2);
         a3.setMaxPoints(100);
         a3.setDueDate(now.plusDays(9));
-
         em.persist(a3);
 
-        // Enrollment: status z.B. ACTIVE
         Enrollment enrollment = new Enrollment(/* ... */);
         enrollment.setStudent(student);
         enrollment.setCourse(course);
@@ -131,7 +116,6 @@ class CourseOverviewRestServiceTest {
         enrollment.setEnrolledAt(now.minusDays(2));
         em.persist(enrollment);
 
-        // Submissions: student submitted 2 of 3 assignments => progress = floor(2*100/3)=66
         Submission s1 = new Submission(/* ... */);
         s1.setAssignment(a1);
         s1.setStudent(student);
@@ -144,7 +128,9 @@ class CourseOverviewRestServiceTest {
         s2.setSubmittedAt(now.plusHours(2));
         em.persist(s2);
 
-
+        // wichtig, damit IDs definitiv gesetzt sind
+        em.flush();
+        em.clear();
 
         long studentId = student.getId();
         long courseId = course.getId();
@@ -170,7 +156,6 @@ class CourseOverviewRestServiceTest {
 
         assertThat(res.lessons()).hasSize(2);
 
-        // Reihenfolge nach position asc
         assertThat(res.lessons().get(0).position()).isEqualTo(1);
         assertThat(res.lessons().get(0).assignmentsCount()).isEqualTo(2);
 
@@ -180,7 +165,12 @@ class CourseOverviewRestServiceTest {
         assertThat(res.nextAssignment()).isNotNull();
         assertThat(res.nextAssignment().id()).isEqualTo(a1.getId());
         assertThat(res.nextAssignment().title()).isEqualTo("a1");
-        assertThat(res.nextAssignment().dueDate()).isEqualTo(a1.getDueDate());
-        assertThat(res.nextAssignment().daysLeft()).isEqualTo(7L);
+
+        // ✅ dueDate ist jetzt String (bei dir: toLocalDate().toString())
+        assertThat(res.nextAssignment().dueDate())
+                .isEqualTo(a1.getDueDate().toLocalDate().toString());
+
+        // ✅ daysLeft ist jetzt Integer
+        assertThat(res.nextAssignment().daysLeft()).isEqualTo(7);
     }
 }

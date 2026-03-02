@@ -66,21 +66,25 @@ public class CourseOverviewRestService {
                         .findNextAssignmentByLessonIds(lessonIds, now)
                         .orElse(null);
 
+
         var nextAssignmentDto = nextAssignmentEntity == null
                 ? null
                 : new CourseOverviewResponse.NextAssignmentViewDto(
                 nextAssignmentEntity.getId(),
-                nextAssignmentEntity.getTitle(), // ggf. anpassen
-                nextAssignmentEntity.getDueDate(),
-                Math.max(
-                        0,
-                        ChronoUnit.DAYS.between(
-                                now.toLocalDate(),
-                                nextAssignmentEntity.getDueDate().toLocalDate()
+                nextAssignmentEntity.getTitle(),
+                nextAssignmentEntity.getDueDate()
+                        .toLocalDate()
+                        .toString(),   // -> String statt LocalDateTime
+                Math.toIntExact(
+                        Math.max(
+                                0,
+                                ChronoUnit.DAYS.between(
+                                        now.toLocalDate(),
+                                        nextAssignmentEntity.getDueDate().toLocalDate()
+                                )
                         )
                 )
         );
-
         return new CourseOverviewResponse(
                 courseId,
                 course.getTitle(),
