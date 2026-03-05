@@ -1,9 +1,4 @@
 type Query {
-    courses: [Course!]!
-    course(id: ID!): Course
-    user(id: ID!): User
-    lesson(id: ID!): Lesson
-    assignment(id: ID!): Assignment
 }
 
 type Course {

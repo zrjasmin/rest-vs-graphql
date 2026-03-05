@@ -120,15 +120,4 @@ public class CourseOverviewTestCase {
         );
 
     }
-
-
-
-
-
-
-
-
-
-
-
 }
