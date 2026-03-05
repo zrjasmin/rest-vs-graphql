@@ -88,15 +88,4 @@ public class CourseOverviewTestCase {
         );
 
     }
-
-
-
-
-
-
-
-
-
-
-
 }

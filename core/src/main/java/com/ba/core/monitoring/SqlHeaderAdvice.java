@@ -14,7 +14,7 @@ public class SqlHeaderAdvice implements ResponseBodyAdvice<Object> {
     @Override
     public boolean supports(MethodParameter returnType,
                             Class<? extends HttpMessageConverter<?>> converterType) {
-        return true; // für alle Responses
+        return true;
     }
 
     @Override
@@ -25,7 +25,9 @@ public class SqlHeaderAdvice implements ResponseBodyAdvice<Object> {
                                   ServerHttpRequest request,
                                   ServerHttpResponse response) {
 
-        response.getHeaders().set("X-SQL-Statements", String.valueOf(SqlCountInspector.get()));
+        response.getHeaders().set("X-SQL-Statements",
+                String.valueOf(SqlCountInspector.get()));
+
         return body;
     }
 }

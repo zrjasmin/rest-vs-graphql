@@ -10,16 +10,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-
 @Component
 public class SqlCountHeaderFilter extends OncePerRequestFilter {
 
-    private final EntityManagerFactory emf;
-
-    public SqlCountHeaderFilter(EntityManagerFactory emf) {
-        this.emf = emf;
+    public SqlCountHeaderFilter() {
         System.out.println("SqlCountHeaderFilter CREATED");
-
     }
 
     @Override
@@ -29,31 +24,27 @@ public class SqlCountHeaderFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         System.out.println("SqlCountHeaderFilter HIT " + request.getRequestURI());
-        if (!request.getRequestURI().equals("/graphql")) {
+        // Nur die Endpunkte zählen, die du wirklich misst
+        String uri = request.getRequestURI();
+        boolean track = uri.startsWith("/api/") || uri.equals("/graphql");
+
+        if (!track) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        SessionFactory sf = emf.unwrap(SessionFactory.class);
-        var stats = sf.getStatistics();
+        try {
+            SqlCountInspector.reset();                 // ✅ ganz am Anfang
+            filterChain.doFilter(request, response);   // Request läuft
+        } finally {
+            // Header erst nach dem Request setzen
+            if (uri.equals("/graphql") && !response.isCommitted()) {
+                response.setHeader("X-SQL-Statements", String.valueOf(SqlCountInspector.get()));
+            }
 
-        // ✅ HIER: direkt am Anfang (vor dem Request)
-        System.out.printf("STATS enabled=%s totalBefore=%d%n",
-                stats.isStatisticsEnabled(),
-                stats.getPrepareStatementCount());
 
-        long before = stats.getPrepareStatementCount();
 
-        filterChain.doFilter(request, response);
-
-        long after = stats.getPrepareStatementCount();
-        long diff = after - before;
-
-        // ✅ HIER: direkt danach (nach dem Request)
-        System.out.printf("STATS totalAfter=%d diff=%d%n", after, diff);
-
-        if (!response.isCommitted()) {
-            response.setHeader("X-Sql-Statements", String.valueOf(diff));
+            SqlCountInspector.clear();                 // ✅ ThreadLocal cleanup
         }
     }
 }

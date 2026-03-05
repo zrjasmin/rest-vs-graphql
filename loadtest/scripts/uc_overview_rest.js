@@ -3,7 +3,7 @@ import { check } from "k6";
 import { Trend } from "k6/metrics";
 
 const BASE_URL = __ENV.BASE_URL || "http://ba-api-standard:8080";
-const STUDENT_ID = __ENV.STUDENT_ID || "12";
+const STUDENT_ID = __ENV.STUDENT_ID || "28";
 const COURSE_ID = __ENV.COURSE_ID || "1";
 
 const payloadSize = new Trend("payload_size");
@@ -26,24 +26,28 @@ export default function () {
     "REST status is 2xx": (r) => r.status >= 200 && r.status < 300,
   });
 
+  check(res, {
+    "SQL header present": (r) => !!res.headers["X-Sql-Statements"],
+  });
+
   // Wenn nicht ok, keine Metriken adden (sonst verfälscht es payload/sql)
   if (!ok) return;
 
   // --- SQL Count aus Header lesen (case-insensitive) ---
-  let h;
-  for (const k of Object.keys(res.headers)) {
-    if (k.toLowerCase() === "x-sql-statements") {
-      h = res.headers[k];
-      break;
-    }
-  }
+  const sqlH =
+       res.headers["X-Sql-Statements"] ||
+       res.headers["X-SQL-Statements"] ||
+       res.headers["x-sql-statements"];
 
-  if (h !== undefined) {
-    const v = parseInt(Array.isArray(h) ? h[0] : String(h), 10);
-    if (!Number.isNaN(v)) {
-      sqlCountTrend.add(v);
-    }
-  }
+
+
+     if (sqlH) {
+       const v = parseInt(String(sqlH).trim(), 10);
+       if (!Number.isNaN(v)) sqlCountTrend.add(v);
+     } else {
+       console.log(`Missing SQL header for ${res.url} status=${res.status}`);
+
+     }
 
   // payload size (safe)
   payloadSize.add((res.body && res.body.length) || 0);

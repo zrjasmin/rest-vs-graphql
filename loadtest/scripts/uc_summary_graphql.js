@@ -35,6 +35,10 @@ export default function () {
     headers: { "Content-Type": "application/json" },
     tags: { api: "GraphQL", uc: "CourseSummary" },
   });
+  if (__VU === 1 && __ITER === 0) {
+    console.log(`Status=${res.status}`);
+    console.log(`Header keys: ${Object.keys(res.headers).join(", ")}`);
+  }
 
   // Robust: Wenn request komplett fehlschlägt (DNS/conn refused), nicht weiter auswerten
   if (!res) return;
@@ -62,14 +66,14 @@ export default function () {
     return;
   }
 
+
   // --- SQL Count aus Response-Headern holen (case-insensitive) ---
-  let h;
-  for (const k of Object.keys(res.headers)) {
-    if (k.toLowerCase() === "x-sql-statements") {
-      h = res.headers[k];
-      break;
-    }
-  }
+
+  const h =
+       res.headers["X-Sql-Statements"] ||
+       res.headers["X-SQL-Statements"] ||
+       res.headers["x-sql-statements"];
+
 
   if (h !== undefined) {
     const v = parseInt(Array.isArray(h) ? h[0] : String(h), 10);
