@@ -1,0 +1,10 @@
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\ApiOptimizedRestApplication.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\config\JpaNaiveConfig.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\config\JpaOptimizedConfig.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\config\TimeConfig.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\controller\CourseOverviewController.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\controller\CourseSummaryController.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\dto\CourseOverviewResponse.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\dto\CourseSummaryResponse.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\service\CourseOverviewRestService.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\service\CourseSummaryRestService.java

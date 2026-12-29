@@ -1,0 +1,6 @@
+api-standard\src\main\java\com\ba\api_standard\rest\controller\InstructorController.java
+api-standard\src\main\java\com\ba\api_standard\rest\controller\StudentController.java
+api-standard\src\main\java\com\ba\api_standard\rest\dto\response\instructor\CourseSummaryDto.java
+api-standard\src\main\java\com\ba\api_standard\rest\dto\response\student\CourseOverviewDto.java
+api-standard\src\main\java\com\ba\api_standard\rest\mapper\CourseOverviewRestMapper.java
+api-standard\src\main\java\com\ba\api_standard\rest\mapper\InstructorCourseSummaryRestMapper.java

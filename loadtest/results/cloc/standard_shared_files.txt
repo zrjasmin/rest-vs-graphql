@@ -1,0 +1,14 @@
+api-standard\src\main\java\com\ba\api_standard\ApiStandardApplication.java
+api-standard\src\main\java\com\ba\api_standard\config\TimeConfig.java
+api-standard\src\main\java\com\ba\api_standard\persistence\adapter\AssignmentQueryRepositoryJpaAdapter.java
+api-standard\src\main\java\com\ba\api_standard\persistence\adapter\EnrollmentQueryRepositoryJpaAdapter.java
+api-standard\src\main\java\com\ba\api_standard\persistence\adapter\LessonQueryRepositoryJpaAdapter.java
+api-standard\src\main\java\com\ba\api_standard\persistence\adapter\SubmissionQueryRepositoryJpaAdapter.java
+api-standard\src\main\java\com\ba\api_standard\persistence\jpa\AssignmentQueryJpaRepository.java
+api-standard\src\main\java\com\ba\api_standard\persistence\jpa\EnrollmentQueryJpaRepository.java
+api-standard\src\main\java\com\ba\api_standard\persistence\jpa\LessonQueryJpaRepository.java
+api-standard\src\main\java\com\ba\api_standard\persistence\jpa\SubmissionQueryJpaRepository.java
+api-standard\src\main\java\com\ba\api_standard\testcase\CourseOverviewTestCase.java
+api-standard\src\main\java\com\ba\api_standard\testcase\InstructorCourseSummaryTestCase.java
+api-standard\src\main\java\com\ba\api_standard\testcase\result\CourseOverviewResult.java
+api-standard\src\main\java\com\ba\api_standard\testcase\result\InstructorCourseSummaryResult.java

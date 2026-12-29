@@ -1,0 +1,150 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "REST status is 2xx": {
+                    "name": "REST status is 2xx",
+                    "path": "::REST status is 2xx",
+                    "id": "9b7067d4cdd59352a28502ecb1690fab",
+                    "passes": 300,
+                    "fails": 0
+                },
+                "SQL header present": {
+                    "name": "SQL header present",
+                    "path": "::SQL header present",
+                    "id": "fa43c152488008a03fba74900840e085",
+                    "passes": 300,
+                    "fails": 0
+                }
+            }
+    },
+    "metrics": {
+        "http_reqs": {
+            "count": 300,
+            "rate": 120.91367392352356
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 7.941262893333328,
+            "min": 4.558263,
+            "med": 7.3724975,
+            "max": 46.436624,
+            "p(90)": 10.112496000000002,
+            "p(95)": 11.179697800000001
+        },
+        "http_req_connecting": {
+            "p(95)": 0,
+            "avg": 0.004840629999999999,
+            "min": 0,
+            "med": 0,
+            "max": 0.887392,
+            "p(90)": 0
+        },
+        "http_req_tls_handshaking": {
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0
+        },
+        "http_req_sending": {
+            "max": 0.647812,
+            "p(90)": 0.056956400000000004,
+            "p(95)": 0.06681295000000001,
+            "avg": 0.03629613,
+            "min": 0.011494,
+            "med": 0.0239755
+        },
+        "iterations": {
+            "count": 300,
+            "rate": 120.91367392352356
+        },
+        "http_req_duration": {
+            "med": 7.3724975,
+            "max": 46.436624,
+            "p(90)": 10.112496000000002,
+            "p(95)": 11.179697800000001,
+            "avg": 7.941262893333328,
+            "min": 4.558263
+        },
+        "payload_size": {
+            "avg": 851,
+            "min": 851,
+            "med": 851,
+            "max": 851,
+            "p(90)": 851,
+            "p(95)": 851
+        },
+        "data_received": {
+            "count": 299457,
+            "rate": 120694.82017372198
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 300,
+            "value": 0
+        },
+        "data_sent": {
+            "count": 33600,
+            "rate": 13542.331479434639
+        },
+        "iteration_duration": {
+            "p(95)": 11.505845750000002,
+            "avg": 8.247532513333336,
+            "min": 4.731125,
+            "med": 7.6953815,
+            "max": 46.933655,
+            "p(90)": 10.4403787
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_receiving": {
+            "p(95)": 0.3781797000000001,
+            "avg": 0.3539774566666668,
+            "min": 0.090445,
+            "med": 0.15469899999999998,
+            "max": 39.462113,
+            "p(90)": 0.28344500000000006
+        },
+        "http_req_waiting": {
+            "max": 18.795612,
+            "p(90)": 9.636547000000002,
+            "p(95)": 10.70337295,
+            "avg": 7.5509893066666685,
+            "min": 4.431968,
+            "med": 7.1397835
+        },
+        "sql_count": {
+            "max": 7,
+            "p(90)": 7,
+            "p(95)": 7,
+            "avg": 7,
+            "min": 7,
+            "med": 7
+        },
+        "http_req_blocked": {
+            "max": 2.514718,
+            "p(90)": 0.0092072,
+            "p(95)": 0.01021785,
+            "avg": 0.019494563333333336,
+            "min": 0.00333,
+            "med": 0.0063575
+        },
+        "checks": {
+            "passes": 600,
+            "fails": 0,
+            "value": 1
+        }
+    }
+}

@@ -1,0 +1,4 @@
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\persistence\optimized\AssignmentQueryOptimizedAdapter.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\persistence\optimized\EnrollmentQueryOptimizedAdapter.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\persistence\optimized\LessonQueryOptimizedAdapter.java
+api-optimized-rest\src\main\java\com\ba\api_optimized_rest\persistence\optimized\SubmissionQueryOptimizedAdapter.java

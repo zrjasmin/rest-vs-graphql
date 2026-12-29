@@ -1,0 +1,9 @@
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\ApiOptimizedGraphqlApplication.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\persistence\optimized\AssignmentQueryOptimizedAdapter.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\persistence\optimized\EnrollmentQueryOptimizedAdapter.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\persistence\optimized\LessonQueryOptimizedAdapter.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\persistence\optimized\SubmissionQueryOptimizedAdapter.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\resolver\field\CourseOverviewFieldResolverOptimized.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\resolver\field\CourseSummaryFieldResolverOptimized.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\service\CourseOverviewGqlOptimizedService.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\service\CourseSummaryGqlOptimizedService.java

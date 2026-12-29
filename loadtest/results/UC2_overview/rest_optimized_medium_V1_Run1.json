@@ -1,0 +1,150 @@
+{
+    "metrics": {
+        "http_req_sending": {
+            "med": 0.0248445,
+            "max": 0.423348,
+            "p(90)": 0.043514000000000004,
+            "p(95)": 0.04862980000000001,
+            "avg": 0.028219213333333333,
+            "min": 0.009061
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(95)": 13.3304392,
+            "avg": 8.479247533333327,
+            "min": 4.307754,
+            "med": 7.7809095,
+            "max": 40.330493,
+            "p(90)": 12.001337000000001
+        },
+        "http_req_blocked": {
+            "med": 0.004784,
+            "max": 2.178268,
+            "p(90)": 0.0075148,
+            "p(95)": 0.008498600000000004,
+            "avg": 0.01749888666666669,
+            "min": 0.002405
+        },
+        "http_req_connecting": {
+            "avg": 0.007516483333333334,
+            "min": 0,
+            "med": 0,
+            "max": 1.021427,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "sql_count": {
+            "avg": 7,
+            "min": 7,
+            "med": 7,
+            "max": 7,
+            "p(90)": 7,
+            "p(95)": 7
+        },
+        "payload_size": {
+            "p(90)": 851,
+            "p(95)": 851,
+            "avg": 851,
+            "min": 851,
+            "med": 851,
+            "max": 851
+        },
+        "data_received": {
+            "count": 299457,
+            "rate": 114161.86351623094
+        },
+        "http_req_duration": {
+            "p(90)": 12.001337000000001,
+            "p(95)": 13.3304392,
+            "avg": 8.479247533333327,
+            "min": 4.307754,
+            "med": 7.7809095,
+            "max": 40.330493
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "checks": {
+            "passes": 600,
+            "fails": 0,
+            "value": 1
+        },
+        "iterations": {
+            "count": 300,
+            "rate": 114.36887117305417
+        },
+        "data_sent": {
+            "count": 33600,
+            "rate": 12809.313571382067
+        },
+        "http_req_receiving": {
+            "p(95)": 0.40518335000000005,
+            "avg": 0.2311248266666665,
+            "min": 0.072448,
+            "med": 0.1814375,
+            "max": 7.73746,
+            "p(90)": 0.3360946
+        },
+        "iteration_duration": {
+            "med": 7.9576765,
+            "max": 40.588526,
+            "p(90)": 12.334544900000001,
+            "p(95)": 13.6466338,
+            "avg": 8.724200056666668,
+            "min": 4.463098
+        },
+        "http_reqs": {
+            "count": 300,
+            "rate": 114.36887117305417
+        },
+        "http_req_waiting": {
+            "avg": 8.219903493333335,
+            "min": 4.172772,
+            "med": 7.572817499999999,
+            "max": 39.706626,
+            "p(90)": 11.450064000000003,
+            "p(95)": 12.619297300000001
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 300,
+            "value": 0
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+                "REST status is 2xx": {
+                    "name": "REST status is 2xx",
+                    "path": "::REST status is 2xx",
+                    "id": "9b7067d4cdd59352a28502ecb1690fab",
+                    "passes": 300,
+                    "fails": 0
+                },
+                "SQL header present": {
+                    "id": "fa43c152488008a03fba74900840e085",
+                    "passes": 300,
+                    "fails": 0,
+                    "name": "SQL header present",
+                    "path": "::SQL header present"
+                }
+            },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}

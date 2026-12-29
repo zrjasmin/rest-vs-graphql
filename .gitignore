@@ -8,7 +8,6 @@ build/
 *.log
 
 # Loadtest results
-loadtest/results/
 loadtest/*.json
 loadtest/*.csv
 loadtest/*.txt

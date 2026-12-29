@@ -1,0 +1,10 @@
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\dataloader\CourseOverviewLoadersConfig.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\dataloader\CourseSummaryLoaderConfig.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\model\CourseCountModel.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\model\CourseOverviewRef.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\model\CourseStatusCountModel.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\model\InstructorCourseSummaryRef.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\model\LessonCountModel.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\model\ProgressModel.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\model\StatusCountModel.java
+api-optimized-graphql\src\main\java\com\ba\api_optimized_graphql\resolver\QueryResolver.java

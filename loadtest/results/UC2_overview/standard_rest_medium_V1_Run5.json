@@ -1,0 +1,150 @@
+{
+    "metrics": {
+        "http_reqs": {
+            "count": 300,
+            "rate": 102.55443331139384
+        },
+        "iterations": {
+            "rate": 102.55443331139384,
+            "count": 300
+        },
+        "iteration_duration": {
+            "max": 30.024464,
+            "p(90)": 12.470182600000003,
+            "p(95)": 13.836939850000002,
+            "avg": 9.72625322333334,
+            "min": 6.091971,
+            "med": 9.241806
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "sql_count": {
+            "avg": 5,
+            "min": 5,
+            "med": 5,
+            "max": 5,
+            "p(90)": 5,
+            "p(95)": 5
+        },
+        "vus_max": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        },
+        "http_req_sending": {
+            "p(90)": 0.0534309,
+            "p(95)": 0.05869835,
+            "avg": 0.03283803666666666,
+            "min": 0.01227,
+            "med": 0.024493,
+            "max": 0.266609
+        },
+        "payload_size": {
+            "p(90)": 931,
+            "p(95)": 931,
+            "avg": 931,
+            "min": 931,
+            "med": 931,
+            "max": 931
+        },
+        "http_req_receiving": {
+            "min": 0.099173,
+            "med": 0.204017,
+            "max": 7.135023,
+            "p(90)": 0.3905451,
+            "p(95)": 0.4625817500000004,
+            "avg": 0.25771995999999997
+        },
+        "http_req_blocked": {
+            "med": 0.006095,
+            "max": 1.376175,
+            "p(90)": 0.008575000000000001,
+            "p(95)": 0.00997455,
+            "avg": 0.01331448666666666,
+            "min": 0.003613
+        },
+        "checks": {
+            "passes": 600,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_duration{expected_response:true}": {
+            "min": 5.698794,
+            "med": 8.951901,
+            "max": 29.723276,
+            "p(90)": 12.122849200000001,
+            "p(95)": 13.533299150000001,
+            "avg": 9.438134006666667
+        },
+        "data_sent": {
+            "count": 31800,
+            "rate": 10870.769931007746
+        },
+        "http_req_duration": {
+            "med": 8.951901,
+            "max": 29.723276,
+            "p(90)": 12.122849200000001,
+            "p(95)": 13.533299150000001,
+            "avg": 9.438134006666667,
+            "min": 5.698794
+        },
+        "http_req_waiting": {
+            "p(95)": 12.8564762,
+            "avg": 9.147576009999998,
+            "min": 5.583462,
+            "med": 8.688095,
+            "max": 29.121022,
+            "p(90)": 11.8102381
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 300,
+            "value": 0
+        },
+        "http_req_connecting": {
+            "med": 0,
+            "max": 0.383829,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.003020336666666667,
+            "min": 0
+        },
+        "data_received": {
+            "count": 323457,
+            "rate": 110573.16445201171
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 1
+        }
+    },
+    "root_group": {
+        "checks": {
+            "REST status is 2xx": {
+                "name": "REST status is 2xx",
+                "path": "::REST status is 2xx",
+                "id": "9b7067d4cdd59352a28502ecb1690fab",
+                "passes": 300,
+                "fails": 0
+            },
+            "SQL header present": {
+                "id": "fa43c152488008a03fba74900840e085",
+                "passes": 300,
+                "fails": 0,
+                "name": "SQL header present",
+                "path": "::SQL header present"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    }
+}

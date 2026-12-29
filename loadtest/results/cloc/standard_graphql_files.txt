@@ -1,0 +1,4 @@
+api-standard\src\main\java\com\ba\api_standard\graphql\controller\testcase\CourseOverviewTestCaseController.java
+api-standard\src\main\java\com\ba\api_standard\graphql\controller\testcase\InstructorCourseSummaryTestCaseController.java
+api-standard\src\main\java\com\ba\api_standard\graphql\view\CourseOverviewGql.java
+api-standard\src\main\java\com\ba\api_standard\graphql\view\CourseSummaryGql.java
