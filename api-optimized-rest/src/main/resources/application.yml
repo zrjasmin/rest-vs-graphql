@@ -1,12 +1,20 @@
 server:
   port: 8080
+  spring:
+
 
 spring:
   application:
     name: api-optimized-rest
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ba_db
+    username: ba
+    password: ba
+
   docker:
     compose:
       enabled: false
+
   jpa:
     hibernate:
       ddl-auto: none
